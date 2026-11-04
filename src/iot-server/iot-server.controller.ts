@@ -97,7 +97,7 @@ export class IotServerController {
       this.logger.debug(`${fnName} : End`);
     }
   }
-
+  // 
   @Get('devices-performance-telemetry')
   getPerformanceTelemetry(
     @Query() searchCriteria: FindDevicesPerformanceTelemetryDto,

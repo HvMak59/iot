@@ -111,37 +111,37 @@ export class TelemetryPayloadsRepo {
           assetId: tp.assetId,
           displayOrder: tp.virtualDevice?.displayOrder ?? 0,
         });
-        logger.debug(
-          `Telemetry device is : ${JSON.stringify(telemetryDevice)}`,
-        );
+        // logger.debug(
+        //   `Telemetry device is : ${JSON.stringify(telemetryDevice)}`,
+        // );
         const virtualDeviceId = telemetryDevice.virtualDeviceId;
-        logger.debug(`Virtual device ID is : ${virtualDeviceId}`);
+        // logger.debug(`Virtual device ID is : ${virtualDeviceId}`);
         telemetryDeviceByVD.set(virtualDeviceId!, telemetryDevice);
         /* const metricDTO = getMetricDTO(tp.metric);
         logger.debug(
           `Metric DTO after getMetricDTO is : ${JSON.stringify(metricDTO)}`,
         ); */
         if (metricDTOsByVD.has(virtualDeviceId!)) {
-          logger.debug(
-            `metricDTOsByVD has virtual device ID : ${virtualDeviceId}`,
-          );
+          // logger.debug(
+          //   `metricDTOsByVD has virtual device ID : ${virtualDeviceId}`,
+          // );
           metricDTOsByVD.get(virtualDeviceId!)?.push(new MetricDto(tp.metric));
-          logger.debug(`1. metricDTOsByVD size is : ${metricDTOsByVD.size}`);
+          // logger.debug(`1. metricDTOsByVD size is : ${metricDTOsByVD.size}`);
         } else {
           metricDTOsByVD.set(virtualDeviceId!, [new MetricDto(tp.metric)]);
-          logger.debug(
-            `Added metric DTO for virtual device ID : ${virtualDeviceId}`,
-          );
+          // logger.debug(
+          //   `Added metric DTO for virtual device ID : ${virtualDeviceId}`,
+          // );
         }
-        logger.debug(`2. metricDTOsByVD size : ${metricDTOsByVD.size}`);
+        // logger.debug(`2. metricDTOsByVD size : ${metricDTOsByVD.size}`);
       }
-      logger.debug(
-        `Finished processing telemetry payloads : ${this.telemetryPayloads.length}`,
-      );
+      // logger.debug(
+      //   `Finished processing telemetry payloads : ${this.telemetryPayloads.length}`,
+      // );
       for (const [virtualDeviceId, metricDTOs] of metricDTOsByVD) {
-        logger.debug(
-          `Telemetry Device : ${virtualDeviceId}, No of metrics : ${metricDTOs.length}`,
-        );
+        // logger.debug(
+        //   `Telemetry Device : ${virtualDeviceId}, No of metrics : ${metricDTOs.length}`,
+        // );
         const telemetryDeviceWithMetrics = new TelemetryDeviceWithMetrics(
           telemetryDeviceByVD.get(virtualDeviceId!)!,
           metricDTOs,

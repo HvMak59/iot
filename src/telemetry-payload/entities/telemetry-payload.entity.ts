@@ -40,7 +40,7 @@ import { Device } from 'src/device/entities/device.entity';
 //   },
 // )
 // @Index(['assetId', 'metric.metricsAttributeId', 'metric.txnCapturePeriod'], {
-//unique: true,
+// unique: true,
 //   where: `"virtualDeviceId" IS NULL`,
 // })
 /* @Unique([

@@ -3474,6 +3474,101 @@ export class IotServerService {
   }
 
 
+  // async getAssetPerformanceTelemetryV2_1(
+  //   searchCriteria: FindAssetPerformanceTelemetry,
+  // ) {
+  //   const fnName = this.getAssetPerformanceTelemetryV2.name;
+  //   this.logger.debug(`${fnName} : Start`);
+  //   this.logger.debug(`${fnName} : ${JSON.stringify(searchCriteria)}`);
+
+  //   const findTelemetryPayload = FindTelemetryPayloadForAPeriod.createFromFindAssetPerformanceTelemetry(
+  //     searchCriteria,
+  //   );
+
+  //   const telemetryPayloads =
+  //     await this.telemetryPayloadService.findForATimePeriodInAsc(
+  //       findTelemetryPayload,
+  //     );
+  //   this.logger.debug(
+  //     `${fnName} : No of rcvdTelemetryPayloads : ${telemetryPayloads.length}`,
+  //   );
+
+  //   // group rows by metric
+  //   // const payloadsByMetric = _.groupBy(
+  //   //   telemetryPayloads,
+  //   //   (tp) => tp.metric.metricsAttributeId,
+  //   // );
+
+  //   // const metricsAttributeIds = (searchCriteria.metricsAttributeId ?? '')
+  //   //   .split(',')
+  //   //   .map((id) => id.trim())
+  //   //   .filter(Boolean);
+
+
+  //   const payloadsByMetric = _.groupBy(
+  //     telemetryPayloads,
+  //     (tp) => tp.metric.metricsAttributeId,
+  //   );
+
+  //   const result: TelemetryPayload2Dto[] = [];
+
+  //   for (const [metricId, payloads] of Object.entries(payloadsByMetric)) {
+  //     const telemetryPayloadsRepo = new TelemetryPayloadsRepo(payloads);
+  //     const telemetryDevicesWithMetrics = telemetryPayloadsRepo.telemetryDevicesWithMetrics();
+
+  //     let telemetryDisplayProperty: TelemetryDisplayProperty = {
+  //       displayName: metricId,
+  //       metricsAttributeId: metricId,
+  //       frequency: searchCriteria.frequency ?? payloads[0].metric.frequency,
+  //       unit: payloads[0].metric.unit,
+  //     };
+
+  //     result.push(
+  //       new TelemetryPayload2Dto(
+  //         telemetryDisplayProperty,
+  //         telemetryDevicesWithMetrics!,
+  //       )
+  //     );
+  //   }
+
+  //   return result;
+  //   // const payloadsByMetric = _.groupBy(
+  //   //   telemetryPayloads,
+  //   //   (tp) => tp.metric.metricsAttributeId,
+  //   // );
+
+  //   // const requestedIds = (searchCriteria.metricsAttributeId ?? '')
+  //   //   .split(',')
+  //   //   .map((id) => id.trim())
+  //   //   .filter(Boolean);
+
+  //   // // none requested -> use whatever metrics exist in the data
+  //   // const metricsAttributeIds = requestedIds.length
+  //   //   ? requestedIds
+  //   //   : Object.keys(payloadsByMetric).sort();
+
+
+  //   // return metricsAttributeIds.map((metricId) => {
+  //   //   const payloads = payloadsByMetric[metricId] ?? [];
+
+  //   //   const telemetryPayloadsRepo = new TelemetryPayloadsRepo(payloads);
+  //   //   const telemetryDevicesWithMetrics = telemetryPayloadsRepo.telemetryDevicesWithMetrics() ?? [];
+
+  //   //   const telemetryDisplayProperty: TelemetryDisplayProperty = {
+  //   //     displayName: metricId,
+  //   //     metricsAttributeId: metricId,
+  //   //     frequency: searchCriteria.frequency ?? payloads[0]?.metric.frequency,
+  //   //     unit: payloads[0]?.metric.unit,
+  //   //   };
+
+  //   //   return new TelemetryPayload2Dto(
+  //   //     telemetryDisplayProperty,
+  //   //     telemetryDevicesWithMetrics,
+  //   //   );
+  //   // });
+  // }
+
+
   async getAssetPerformanceTelemetryV2_1(
     searchCriteria: FindAssetPerformanceTelemetry,
   ) {
@@ -3484,47 +3579,43 @@ export class IotServerService {
     const findTelemetryPayload = FindTelemetryPayloadForAPeriod.createFromFindAssetPerformanceTelemetry(
       searchCriteria,
     );
+    const telemetryPayloads = await this.telemetryPayloadService.findForATimePeriodInAsc(
+      findTelemetryPayload,
+    );
 
-    const telemetryPayloads =
-      await this.telemetryPayloadService.findForATimePeriodInAsc(
-        findTelemetryPayload,
-      );
-    console.log("after fetch");
     this.logger.debug(
       `${fnName} : No of rcvdTelemetryPayloads : ${telemetryPayloads.length}`,
     );
 
-    // group rows by metric
     const payloadsByMetric = _.groupBy(
       telemetryPayloads,
       (tp) => tp.metric.metricsAttributeId,
     );
 
-    const metricsAttributeIds = (searchCriteria.metricsAttributeId ?? '')
-      .split(',')
-      .map((id) => id.trim())
-      .filter(Boolean);
+    const result: TelemetryPayload2Dto[] = [];
 
-
-    return metricsAttributeIds.map((metricId) => {
-      const payloads = payloadsByMetric[metricId] ?? [];
-
+    for (const [metricId, payloads] of Object.entries(payloadsByMetric)) {
       const telemetryPayloadsRepo = new TelemetryPayloadsRepo(payloads);
-      const telemetryDevicesWithMetrics = telemetryPayloadsRepo.telemetryDevicesWithMetrics() ?? [];
+      const telemetryDevicesWithMetrics = telemetryPayloadsRepo.telemetryDevicesWithMetrics();
 
-      const telemetryDisplayProperty: TelemetryDisplayProperty = {
+      let telemetryDisplayProperty: TelemetryDisplayProperty = {
         displayName: metricId,
         metricsAttributeId: metricId,
-        frequency: searchCriteria.frequency ?? payloads[0]?.metric.frequency,
-        unit: payloads[0]?.metric.unit,
+        frequency: searchCriteria.frequency ?? payloads[0].metric.frequency,
+        unit: payloads[0].metric.unit,
       };
 
-      return new TelemetryPayload2Dto(
-        telemetryDisplayProperty,
-        telemetryDevicesWithMetrics,
+      result.push(
+        new TelemetryPayload2Dto(
+          telemetryDisplayProperty,
+          telemetryDevicesWithMetrics!,
+        )
       );
-    });
+    }
+    return result;
   }
+
+
 
   // my 
   async getAssetPerformanceTelemetryy(

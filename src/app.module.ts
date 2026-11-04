@@ -233,6 +233,7 @@ export class AppModule { }
 // mosquitto_sub -h hermesmqtt.com -t HrmsIOT/DrRtvAttaV1/info/2026010016 -u hermes -P 4iHuC+=NL6R*t7=YU6Ew
 // mosquitto_sub -h hermesmqtt.com -t HrmsIOT/DrRtvAttaV1/info/2026010016 -u hermes -P "4iHuC+=NL6R*t7=YU6Ew" | jq 'select(.deviceId == "2026010016")'
 // mosquitto_sub -h hermesmqtt.com -t HrmsIOT/DrRtvAttaV1/info/2026070258 -u hermes -P "4iHuC+=NL6R*t7=YU6Ew" 
+// mosquitto_sub -h hermesmqtt.com -t HrmsIOT/DrRtvAttaV1/info/2026070250 -u hermes -P "4iHuC+=NL6R*t7=YU6Ew" 
 
 
 // punasan:
@@ -1375,6 +1376,7 @@ export class AppModule { }
 
 // E-Samaj kalyan 
 // userId : 260614012
+// Password : Hitu.Mak1 
 
 
 // HrmsIOT/Rtv/{{RMU Device Id}}/Cmd/Pub
@@ -1539,7 +1541,7 @@ export class AppModule { }
 
 
 // Karnatak : 
-
+// couriour : AMD33008324
 // mosquitto_sub -h hermesmqtt.com -t test1234 -u hermes -P 4iHuC+=NL6R*t7=YU6Ew
 // mosquitto_sub -h hermesmqtt.com -t HrmsIOT/LNGStrg/RtBn1/Kar1/inf -u hermes -P 4iHuC+=NL6R*t7=YU6Ew
 
@@ -1562,5 +1564,24 @@ export class AppModule { }
 // couriar rmu to karnatak...detials are in email 
 // check sim card also in rmu
 
+
+// netsh wlan show profile name="Hermes" key=clear
+// htdgchange2709
+
+
+
+// Telemetry payload index : 
+// CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_tp_asset_metric_period
+// ON public.telemetry_payload ("assetId", "metricMetricsattributeid", "metricTxncaptureperiod");
+
+// CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_tp_asset_period
+// ON public.telemetry_payload ("assetId", "metricTxncaptureperiod");
+
+// DROP INDEX CONCURRENTLY IF EXISTS public.idx_tp_asset_metric_period;
+// DROP INDEX CONCURRENTLY IF EXISTS public.idx_tp_asset_period;
+
+// SELECT indexname, indexdef
+// FROM pg_indexes
+// WHERE tablename = 'telemetry_payload';
 
 

@@ -1055,6 +1055,81 @@ export class TelemetryPayloadService {
   }
 
 
+  // async findForATimePeriodInAsc(searchCriteria: FindTelemetryPayloadForAPeriod) {
+  //   const fnName = this.findForATimePeriodInAsc.name;
+
+  //   const startTime = convertInputToDate(searchCriteria.startTime);
+  //   const endTime = convertInputToDate(searchCriteria.endTime);
+
+  //   // const metricsAttributeIds = searchCriteria.metricsAttributeId.split(',')
+
+
+  //   const metricsAttributeIds = (searchCriteria.metricsAttributeId ?? '')
+  //     .split(',')
+  //     .map((id) => id.trim())
+  //     .filter(Boolean);
+
+
+  //   /* const startTime =
+  //     typeof searchCriteria.startTime == 'string'
+  //       ? Number(searchCriteria.startTime).valueOf()
+  //       : searchCriteria.startTime;
+  //   const endTime =
+  //     typeof searchCriteria.endTime == 'string'
+  //       ? Number(searchCriteria.endTime).valueOf()
+  //       : searchCriteria.endTime; */
+
+  //   this.logger.debug(
+  //     `${fnName} : search criteria : ${JSON.stringify(searchCriteria)}`,
+  //   );
+
+  //   return this.repo.find({
+  //     where: {
+  //       assetId: searchCriteria.assetId,
+  //       // virtualDeviceId: searchCriteria.virtualDeviceId ?? IsNull(),
+  //       ...(searchCriteria.virtualDeviceId
+  //         ? { virtualDeviceId: searchCriteria.virtualDeviceId }
+  //         : {}),
+  //       metric: {
+  //         // metricsAttributeId: searchCriteria.metricsAttributeId,
+  //         // metricsAttributeId: In(metricsAttributeIds),
+  //         ...(metricsAttributeIds.length
+  //           ? { metricsAttributeId: In(metricsAttributeIds) }
+  //           : {}),
+  //         txnCapturePeriod: Between<Date>(startTime, endTime),
+  //       },
+  //     },
+  //     // relations: this.eagerRelations,
+  //     relations: { virtualDevice: true },
+  //     order: {
+  //       metric: {
+  //         txnCaptureTime: 'ASC',
+  //       },
+  //     }
+  //   });
+
+  //   /* return this.repo.find({
+  //     where: {
+  //       assetId: searchCriteria.assetId,
+  //       virtualDeviceId: searchCriteria.virtualDeviceId ?? IsNull(),
+  //       metric: {
+  //         metricsAttributeId: searchCriteria.metricsAttributeId,
+  //         txnCapturePeriod: Between<Date>(
+  //           new Date(startTime),
+  //           new Date(endTime),
+  //         ),
+  //       },
+  //     },
+  //     relations: this.eagerRelations,
+  //     order: {
+  //       metric: {
+  //         txnCaptureTime: 'ASC',
+  //       },
+  //     },
+  //   }); */
+  // }
+
+
 
   async findForATimePeriodInAsc(searchCriteria: FindTelemetryPayloadForAPeriod) {
     const fnName = this.findForATimePeriodInAsc.name;
@@ -1062,21 +1137,10 @@ export class TelemetryPayloadService {
     const startTime = convertInputToDate(searchCriteria.startTime);
     const endTime = convertInputToDate(searchCriteria.endTime);
 
-    // const metricsAttributeIds = searchCriteria.metricsAttributeId.split(',')
-
-    // const metricsAttributeIds = searchCriteria.metricsAttributeId
-    //   .split(',')
-    //   .map((id) => id.trim())
-    //   .filter(Boolean);
-
-    /* const startTime =
-      typeof searchCriteria.startTime == 'string'
-        ? Number(searchCriteria.startTime).valueOf()
-        : searchCriteria.startTime;
-    const endTime =
-      typeof searchCriteria.endTime == 'string'
-        ? Number(searchCriteria.endTime).valueOf()
-        : searchCriteria.endTime; */
+    const metricsAttributeIds = (searchCriteria.metricsAttributeId ?? '')
+      .split(',')
+      .map((id) => id.trim())
+      .filter(Boolean);
 
     this.logger.debug(
       `${fnName} : search criteria : ${JSON.stringify(searchCriteria)}`,
@@ -1085,17 +1149,16 @@ export class TelemetryPayloadService {
     return this.repo.find({
       where: {
         assetId: searchCriteria.assetId,
-        // virtualDeviceId: searchCriteria.virtualDeviceId ?? IsNull(),
         ...(searchCriteria.virtualDeviceId
           ? { virtualDeviceId: searchCriteria.virtualDeviceId }
           : {}),
         metric: {
-          metricsAttributeId: searchCriteria.metricsAttributeId,
-          // metricsAttributeId: In(metricsAttributeIds),
+          ...(metricsAttributeIds.length
+            ? { metricsAttributeId: In(metricsAttributeIds) }
+            : {}),
           txnCapturePeriod: Between<Date>(startTime, endTime),
         },
       },
-      // relations: this.eagerRelations,
       relations: { virtualDevice: true },
       order: {
         metric: {
@@ -1103,28 +1166,7 @@ export class TelemetryPayloadService {
         },
       }
     });
-
-    /* return this.repo.find({
-      where: {
-        assetId: searchCriteria.assetId,
-        virtualDeviceId: searchCriteria.virtualDeviceId ?? IsNull(),
-        metric: {
-          metricsAttributeId: searchCriteria.metricsAttributeId,
-          txnCapturePeriod: Between<Date>(
-            new Date(startTime),
-            new Date(endTime),
-          ),
-        },
-      },
-      relations: this.eagerRelations,
-      order: {
-        metric: {
-          txnCaptureTime: 'ASC',
-        },
-      },
-    }); */
   }
-
 
 
 
@@ -1264,7 +1306,6 @@ export class TelemetryPayloadService {
   //       parseFloat(incomingTelemetryPayload.metric!.measure)
   //     );
   //   } */
-
 
 
   findSome(
