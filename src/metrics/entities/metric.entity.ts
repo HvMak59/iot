@@ -11,6 +11,9 @@ export class Metric {
       Object.assign(this, metric);
       /* this.txnCaptureTimeInEpoch = metric.txnCaptureTime?.valueOf(); */
 
+      // this.frequency = Number(metric.frequency) as MetricsFrequency;
+      // metric.frequency = Number(metric.frequency) as MetricsFrequency;
+
       this.txnCaptureTime = new Date(
         metric.txnCaptureTime!,
       );

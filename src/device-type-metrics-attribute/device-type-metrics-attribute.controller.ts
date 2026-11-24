@@ -57,6 +57,12 @@ export class DeviceTypeMetricsAttributeController {
     }
   }
 
+  @Post('bulk')
+  createBulk(@Body() createBulk: CreateDeviceTypeMetricsAttributeDto[]) {
+    console.log(JSON.stringify(createBulk));
+    return this.deviceTypeMetricsAttributeService.createBulk(createBulk);
+  }
+
   @Get('many')
   async findAll(@Query() searchCriteria: FindDeviceTypeMetricsAttributeDto) {
     const fnName = this.findAll.name;

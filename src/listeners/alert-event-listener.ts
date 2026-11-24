@@ -831,9 +831,9 @@ export class AlertEventsListener {
 			const dataAlerts = [];
 
 			for (const alert of alerts) {
-
 				const dataAlert = {
-					id: alert.id,
+					// id: alert.id,
+					id: new Alert(alert).getKey(),
 					asset: {
 						orgId,
 					},
@@ -847,7 +847,7 @@ export class AlertEventsListener {
 				};
 
 				dataAlerts.push(dataAlert);
-
+				console.log("dataalerts", dataAlerts);
 				const status = alert.closeDateTime
 					? 'closed'
 					: 'created';

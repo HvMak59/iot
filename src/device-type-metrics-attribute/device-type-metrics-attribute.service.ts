@@ -64,6 +64,11 @@ export class DeviceTypeMetricsAttributeService {
   }
 
 
+  async createBulk(createBulk: CreateDeviceTypeMetricsAttributeDto[]) {
+    const dtos = this.repo.create(createBulk);
+    return await this.repo.save(dtos);
+  }
+
   async getParams(deviceTypeId: string) {
     const r = await this.repo.find({
       where: { deviceTypeId },

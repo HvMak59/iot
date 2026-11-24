@@ -75,73 +75,73 @@ import { DeviceModelRegisterModule } from './device-model-register/device-model-
         password: config.get('DB_PASSWORD', ''),
         database: config.get('DB_NAME', ''),
 
-        // ssl: {
-        //   ca: readFileSync(
-        //     join(process.cwd(), 'src/certs', 'ca-cert.pem'),
+        // ssl:{
+        //   ca:readFileSync(
+        //     join(process.cwd(),'src/certs','ca-cert.pem'),
         //     'utf8',
         //   ),
-        // checkServerIdentity: (host: string, cert: any) => {
-        //   console.log('Server cert subject:', cert.subject);
-        //   console.log('Server cert SAN:', cert.subjectaltname);
+        // checkServerIdentity:(host:string,cert:any) => {
+        //   console.log('Server cert subject:',cert.subject);
+        //   console.log('Server cert SAN:',cert.subjectaltname);
 
         //   return undefined;
         // },
-        //   rejectUnauthorized: true,
+        //   rejectUnauthorized:true,
         // },
 
         autoLoadEntities: true,
-        // synchronize: config.get('NODE_ENV') !== 'production',
-        // synchronize: true, // for my db use this 
-        synchronize: false, // to connect with sir database use these 2 
+        // synchronize:config.get('NODE_ENV') !== 'production',
+        // synchronize: true,// for my db use this 
+        synchronize: false,// to connect with sir database use these 2 
         migrationsRun: false,
-        // logging: ['query']
+        // logging:['query']
       }),
       inject: [ConfigService],
     }),
 
     // TypeOrmModule.forRootAsync({
-    //   imports: [ConfigModule],
-    //   useFactory: (config: ConfigService) => {
-    //     // TEMP DEBUG: delete after use (prod password!)
+    //   imports:[ConfigModule],
+    //   useFactory:(config:ConfigService) => {
+    //     // TEMP DEBUG:delete after use (prod password!)
     //     console.log(
     //       'config',
     //       JSON.stringify({
-    //         host: config.get('DB_HOST'),
-    //         port: config.get('DB_PORT'),
-    //         username: config.get('DB_USERNAME'),
-    //         database: config.get('DB_NAME'),
-    //         password: config.get('DB_PASSWORD'),
-    //         pwLen: config.get('DB_PASSWORD')?.length,
+    //         host:config.get('DB_HOST'),
+    //         port:config.get('DB_PORT'),
+    //         username:config.get('DB_USERNAME'),
+    //         database:config.get('DB_NAME'),
+    //         password:config.get('DB_PASSWORD'),
+    //         pwLen:config.get('DB_PASSWORD')?.length,
     //       }),
     //     );
 
     //     return {
-    //       type: 'postgres',
-    //       host: config.get('DB_HOST', ''),
-    //       port: config.get('DB_PORT', 5432),
-    //       username: config.get('DB_USERNAME', ''),
-    //       password: config.get('DB_PASSWORD', ''),
-    //       database: config.get('DB_NAME', ''),
+    //       type:'postgres',
+    //       host:config.get('DB_HOST',''),
+    //       port:config.get('DB_PORT',5432),
+    //       username:config.get('DB_USERNAME',''),
+    //       password:config.get('DB_PASSWORD',''),
+    //       database:config.get('DB_NAME',''),
 
-    //       // ssl: {
-    //       //   ca: readFileSync(
-    //       //     join(process.cwd(), 'src/certs', 'ca-cert.pem'),
+    //       // ssl:{
+    //       //   ca:readFileSync(
+    //       //     join(process.cwd(),'src/certs','ca-cert.pem'),
     //       //     'utf8',
     //       //   ),
-    //       //   checkServerIdentity: (host: string, cert: any) => {
-    //       //     console.log('Server cert subject:', cert.subject);
-    //       //     console.log('Server cert SAN:', cert.subjectaltname);
+    //       //   checkServerIdentity:(host:string,cert:any) => {
+    //       //     console.log('Server cert subject:',cert.subject);
+    //       //     console.log('Server cert SAN:',cert.subjectaltname);
     //       //     return undefined;
     //       //   },
-    //       //   rejectUnauthorized: true,
+    //       //   rejectUnauthorized:true,
     //       // },
 
-    //       autoLoadEntities: true,
-    //       synchronize: false,
-    //       migrationsRun: false,
+    //       autoLoadEntities:true,
+    //       synchronize:false,
+    //       migrationsRun:false,
     //     };
     //   },
-    //   inject: [ConfigService],
+    //   inject:[ConfigService],
     // }),
     PassportModule.register({ defaultStrategy: 'jwt' }),
     JwtModule.registerAsync({
@@ -209,14 +209,14 @@ import { DeviceModelRegisterModule } from './device-model-register/device-model-
 
     DeviceModelRegisterModule
   ],
-  // providers: [
+  // providers:[
   //   {
-  //     provide: APP_GUARD,
-  //     useClass: JwtAuthGuard, // authentication
+  //     provide:APP_GUARD,
+  //     useClass:JwtAuthGuard,// authentication
   //   },
   //   {
-  //     provide: APP_GUARD,
-  //     useClass: RolesGuard, // authorization
+  //     provide:APP_GUARD,
+  //     useClass:RolesGuard,// authorization
   //   },
   // ]
 })
@@ -225,15 +225,16 @@ export class AppModule { }
 
 
 
-// Pgadmin pass: hiten1234
+// Pgadmin pass:hiten1234
 
-// For Andhra : 
+// For Andhra :
 // mosquitto_sub -h hermesmqtt.com -t HrmsIOT/LNGStrg/RtBn1/Andh1/inf -u hermes -P 4iHuC+=NL6R*t7=YU6Ew
 // mosquitto_sub -h hermesmqtt.com -t test1234 -u hermes -P 4iHuC+=NL6R*t7=YU6Ew
 // mosquitto_sub -h hermesmqtt.com -t HrmsIOT/DrRtvAttaV1/info/2026010016 -u hermes -P 4iHuC+=NL6R*t7=YU6Ew
 // mosquitto_sub -h hermesmqtt.com -t HrmsIOT/DrRtvAttaV1/info/2026010016 -u hermes -P "4iHuC+=NL6R*t7=YU6Ew" | jq 'select(.deviceId == "2026010016")'
 // mosquitto_sub -h hermesmqtt.com -t HrmsIOT/DrRtvAttaV1/info/2026070258 -u hermes -P "4iHuC+=NL6R*t7=YU6Ew" 
 // mosquitto_sub -h hermesmqtt.com -t HrmsIOT/DrRtvAttaV1/info/2026070250 -u hermes -P "4iHuC+=NL6R*t7=YU6Ew" 
+// mosquitto_sub -h hermesmqtt.com -t HrmsIOT/DrRtvAttaV1/info/2026050219 -u hermes -P "4iHuC+=NL6R*t7=YU6Ew" 
 
 
 // punasan:
@@ -280,44 +281,44 @@ export class AppModule { }
 
 
 
-// Talod : 
+// Talod :
 // mosquitto_sub -h hermesmqtt.com -t HrmsIOT/LNGStrg/AtrBrns/Tld1/info -u hermes -P "4iHuC+=NL6R*t7=YU6Ew"
-// Wifi pass : Hardik@123 
+// Wifi pass :Hardik@123 
 
-// PSI : 
+// PSI :
 // GPRB/202526/1/76481
-// confirmaion no : 97327152
+// confirmaion no :97327152
 
 
-// Ojas : 
-// Regd : 37302843
-// PSI (Wireless): GPRB/202526/2/4454
-// confirmation no : 97789923
+// Ojas :
+// Regd :37302843
+// PSI (Wireless):GPRB/202526/2/4454
+// confirmation no :97789923
 
-// ngrok installation : 
+// ngrok installation :
 // choco install ngrok -y
 // ngrok config add-authtoken your-auth-token(this will be from ngrok login account)
 
 
-// to use sequence we need to create it : 
+// to use sequence we need to create it :
 // CREATE SEQUENCE ticket_seq;
 
 
-// for email : 
+// for email :
 // npm install @nestjs/jwt @nestjs/passport passport passport-jwt bcryptjs nodemailer
 // npm install --save-dev @types/bcryptjs
 
 
-// Election : 
-// EPIC : NHJ2231512
+// Election :
+// EPIC :NHJ2231512
 // S06023G8C1206261200012
 
 
 // 1 - ivt,invt
-// 2 - invt , sngr
-// 3 - invt, invt, sngr
-// 4 - grwt, grwt
-// 5 - invt, invt
+// 2 - invt ,sngr
+// 3 - invt,invt,sngr
+// 4 - grwt,grwt
+// 5 - invt,invt
 // 6 - sngrw 
 
 
@@ -327,7 +328,7 @@ export class AppModule { }
 // git pull origin main
 // git checkout -b 'branch-name'
 // now make changes in file 
-// git status  ye command esa kuch dikhayega modified: config/prod.json
+// git status  ye command esa kuch dikhayega modified:config/prod.json
 // git add .
 // git commit -m "Update MQTT host in prod config"
 // git push origin 'branch-name'
@@ -361,7 +362,7 @@ export class AppModule { }
 
 
 
-// (node:1724) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+// (node:1724) [DEP0190] DeprecationWarning:Passing args to a child process with shell option true can lead to security vulnerabilities,as the arguments are not escaped,only concatenated.
 // (Use `node --trace-deprecation ...` to show where the warning was created)
 
 
@@ -390,13 +391,13 @@ export class AppModule { }
 
 // PAN :
 // DYCPM3929M
-// Token : 0199651040
-// Acknowledgement No: 881153215898561
+// Token :0199651040
+// Acknowledgement No:881153215898561
 
 
 
 
-// "start:dev": "nest start --watch",
+// "start:dev":"nest start --watch",
 
 
 // plc no photo 
@@ -433,32 +434,32 @@ export class AppModule { }
 
 
 //           {
-//             "id": "AryaIndustries:ElevatorController:Inno1000:12345678",
-//             "ownerOrgId": "7f9a0c31-0985-4f0e-813d-d467e8a716c7",
-//             "virtualDeviceId": "ElevatorTest1:Inno1000",
-//             "serialNo": "12345678",
-//             "clientDeviceId": "EC-23456789",
-//             "deviceModelId": "AryaIndustries:ElevatorController:Inno1000",
-//             "deviceModelStateId": null,
-//             "deviceModelStateTime": null,
-//             "iMEI": null,
-//             "validateIMEI": true,
-//             "phoneNumber": "",
-//             "searchTerm": "ElevatorTest1:Inno1000:12345678:EC-23456789:AryaIndustries:ElevatorController:Inno1000::",
-//             "createdBy": "dsmaniar",
-//             "updatedBy": "dsmaniar",
-//             "deletedBy": null,
-//             "auditDateTime": {
-//                 "createdAt": 1773662003121,
-//                 "updatedAt": 1773662003121,
-//                 "deletedAt": null
+//             "id":"AryaIndustries:ElevatorController:Inno1000:12345678",
+//             "ownerOrgId":"7f9a0c31-0985-4f0e-813d-d467e8a716c7",
+//             "virtualDeviceId":"ElevatorTest1:Inno1000",
+//             "serialNo":"12345678",
+//             "clientDeviceId":"EC-23456789",
+//             "deviceModelId":"AryaIndustries:ElevatorController:Inno1000",
+//             "deviceModelStateId":null,
+//             "deviceModelStateTime":null,
+//             "iMEI":null,
+//             "validateIMEI":true,
+//             "phoneNumber":"",
+//             "searchTerm":"ElevatorTest1:Inno1000:12345678:EC-23456789:AryaIndustries:ElevatorController:Inno1000::",
+//             "createdBy":"dsmaniar",
+//             "updatedBy":"dsmaniar",
+//             "deletedBy":null,
+//             "auditDateTime":{
+//                 "createdAt":1773662003121,
+//                 "updatedAt":1773662003121,
+//                 "deletedAt":null
 //             },
-//             "entityState": {
-//                 "hasTelemetry": false,
-//                 "hasOpenAlerts": false,
-//                 "warningCount": 0,
-//                 "faultCount": 0,
-//                 "entityStateValue": 2
+//             "entityState":{
+//                 "hasTelemetry":false,
+//                 "hasOpenAlerts":false,
+//                 "warningCount":0,
+//                 "faultCount":0,
+//                 "entityStateValue":2
 //             }
 //         },
 
@@ -539,7 +540,7 @@ export class AppModule { }
 // mosquitto_sub -h hermesmqtt.com -t HrmsIOT/DrRtvAttaV1/info -u hermes -P "4iHuC+=NL6R*t7=YU6Ew"
 // mosquitto_sub -h hermesmqtt.com -t HrmsIOT/DrRtvAttaV1/info/2026040182 -u hermes -P "4iHuC+=NL6R*t7=YU6Ew"
 
-// for publish : 
+// for publish :
 // mosquitto_pub -h hermesmqtt.com -t HrmsIOT/Cmprs/RtBn1/Hlsa/info -u hermes -P "4iHuC+=NL6R*t7=YU6Ew" -m '{"device_type":"invtr"}'
 
 // {"device_type":"invtr","device_name":"invt","device_id":"2026030006","date":"26/03/2026",
@@ -574,28 +575,28 @@ export class AppModule { }
 // E:\Downloads\zz\mohammd_final\zip\genetiq-beta-feat-dt 
 
 
-// Election reference : 
+// Election reference :
 // NHJ1086842
 // S06023O8C0404261200001
 
-// Passport : 
-// Id: SANTOSH.MAKWANA8592@GMAIL.COM
-// Password : Senti.Mak1
-// Adhar : 933197563481
-// Reference Number : 26-0059357808
+// Passport :
+// Id:SANTOSH.MAKWANA8592@GMAIL.COM
+// Password :Senti.Mak1
+// Adhar :933197563481
+// Reference Number :26-0059357808
 
 
-// Hiten : hiten.makwana7698@gmail.com
-// Reference Number : 26-0068088321
-// Reference Number : 26-0068402826
+// Hiten :hiten.makwana7698@gmail.com
+// Reference Number :26-0068088321
+// Reference Number :26-0068402826
 
-// digilocker : 200259 
+// digilocker :200259 
 
 
 // good = beneficial,positive,
 // develop = cultivate
 
-// Adhar application number : 27151414700256
+// Adhar application number :27151414700256
 
 
 // {"device_type":"invtr","device_name":"invt","device_id":"2026030006",
@@ -608,7 +609,7 @@ export class AppModule { }
 // }}
 
 
-// 00001 - > uint16ba , holding register 
+// 00001 - > uint16ba ,holding register 
 
 
 // Jyotindra 
@@ -635,16 +636,16 @@ export class AppModule { }
 
 // I will upload my resume. Act as an Al recruiter and Job hunting machine. Analyze my 
 // resume in depth to identify the most suitable 2 year experienced roles
-// You should target in India,Europe. Find real companies currently hiring across startups, scale-ups, 
-// MNCs and tech sectors, and provide verified application 
+// You should target in India,Europe. Find real companies currently hiring across startups,scale-ups,
+// MNCs and tech sectors,and provide verified application 
 // links for each opportunity. Match every job with my profile and give a fit score out of 100. 
-// Create a prioritized job application list categorized into high-probability, 
-// medium-probability, and stretch roles. Curate list of jobs with application links atleast 20 
+// Create a prioritized job application list categorized into high-probability,
+// medium-probability,and stretch roles. Curate list of jobs with application links atleast 20 
 // providing yearly package >= 8 LPA
 
 
-// Moicrosoft CMT ( Research Paper) : 
-// url : https://gcek.ac.in/SPICES2026/
+// Moicrosoft CMT ( Research Paper) :
+// url :https://gcek.ac.in/SPICES2026/
 // hiten.makwana7698@gmail.com 
 // Hitu.Mak592002 
 
@@ -659,7 +660,7 @@ export class AppModule { }
 // Payal madm car service 
 
 
-// A single continuous 15-second cinematic long shot inside a sterile, dimly lit public restroom. White subway tiles, large wall mirror, white ceramic sink, flickering fluorescent overhead lights, wet reflective floor.[0:00–0:02] Medium shot. A sophisticated man in a tailored matte black suit and navy silk tie washes his hands at the sink, calm and composed, eyes locked on his reflection in the mirror.[0:02–0:04] In the mirror’s reflection, a broad-shouldered assassin in a dark charcoal tactical suit bursts from a stall and locks a chokehold around the hero from behind. Camera subtly pushes in. Both men slam into the tiled wall. Strained expressions, desperate struggle.[0:04–0:06] The hero drives his elbow back hard, breaks free, spins and seizes the assassin — camera pans fluidly — executing a powerful judo shoulder throw that launches the attacker into a metal stall door with crushing impact. Debris and shadows scatter under flickering lights.[0:06–0:09] Camera drops low, tracks laterally through the brawl — rapid punches, parries, blocks — the hero slips a strike and counters with a devastating blow. Realistic motion blur, gritty handheld energy, sharp focus on determined eyes and gritted teeth.[0:09–0:11] Camera swings wide then CRASHES close — the hero seizes the assassin’s head and drives it into the mirror with full force. Ultra slow-motion: thousands of glass shards explode toward the lens, a massive spiderweb crack blooms across the mirror surface. High contrast, visceral impact, dramatic light burst.[0:11–0:13] Slow camera pull-back. The hero stands tall over the unconscious assassin on the wet restroom floor. He coolly adjusts his silk tie, straightens his blazer. His fractured reflection multiplied across broken mirror shards. Cool-toned cinematic grade.[0:13–0:15] Extreme close-up profile. The hero produces a white handkerchief, wipes a single drop of blood from his lip, takes one final look at his distorted cracked reflection — then walks out of frame. Camera lingers on the shattered mirror. Fade to black.Style: Photorealistic, 4K cinematic, John Wick-inspired gritty elegance, cool blue-grey color grade, shallow depth of field, motivated practical lighting from flickering fluorescents, continuous fluid camera movement throughout, realistic motion blur, high contrast, visceral action choreography, dramatic reflections, handheld cinematic intensity.
+// A single continuous 15-second cinematic long shot inside a sterile,dimly lit public restroom. White subway tiles,large wall mirror,white ceramic sink,flickering fluorescent overhead lights,wet reflective floor.[0:00–0:02] Medium shot. A sophisticated man in a tailored matte black suit and navy silk tie washes his hands at the sink,calm and composed,eyes locked on his reflection in the mirror.[0:02–0:04] In the mirror’s reflection,a broad-shouldered assassin in a dark charcoal tactical suit bursts from a stall and locks a chokehold around the hero from behind. Camera subtly pushes in. Both men slam into the tiled wall. Strained expressions,desperate struggle.[0:04–0:06] The hero drives his elbow back hard,breaks free,spins and seizes the assassin — camera pans fluidly — executing a powerful judo shoulder throw that launches the attacker into a metal stall door with crushing impact. Debris and shadows scatter under flickering lights.[0:06–0:09] Camera drops low,tracks laterally through the brawl — rapid punches,parries,blocks — the hero slips a strike and counters with a devastating blow. Realistic motion blur,gritty handheld energy,sharp focus on determined eyes and gritted teeth.[0:09–0:11] Camera swings wide then CRASHES close — the hero seizes the assassin’s head and drives it into the mirror with full force. Ultra slow-motion:thousands of glass shards explode toward the lens,a massive spiderweb crack blooms across the mirror surface. High contrast,visceral impact,dramatic light burst.[0:11–0:13] Slow camera pull-back. The hero stands tall over the unconscious assassin on the wet restroom floor. He coolly adjusts his silk tie,straightens his blazer. His fractured reflection multiplied across broken mirror shards. Cool-toned cinematic grade.[0:13–0:15] Extreme close-up profile. The hero produces a white handkerchief,wipes a single drop of blood from his lip,takes one final look at his distorted cracked reflection — then walks out of frame. Camera lingers on the shattered mirror. Fade to black.Style:Photorealistic,4K cinematic,John Wick-inspired gritty elegance,cool blue-grey color grade,shallow depth of field,motivated practical lighting from flickering fluorescents,continuous fluid camera movement throughout,realistic motion blur,high contrast,visceral action choreography,dramatic reflections,handheld cinematic intensity.
 
 
 
@@ -697,25 +698,25 @@ export class AppModule { }
 // create asset 
 
 
-// Raju Gupta : 
-//   userid: raaju
-//   pasword : raaju123 
+// Raju Gupta :
+//   userid:raaju
+//   pasword :raaju123 
 
 // JaiPrakash Keshri :
-//   userid: jaiprakash
-//   pasword : jaiprakash123
+//   userid:jaiprakash
+//   pasword :jaiprakash123
 
 // Manoj Kumar Singh :
-//   userid: manojsingh
-//   pasword : manojsingh123
+//   userid:manojsingh
+//   pasword :manojsingh123
 
 // Balkrishna Kushwaha :
-//   userid: balkrishna
-//   pasword : balkrishna123  
+//   userid:balkrishna
+//   pasword :balkrishna123  
 
 // Shailesh Kushwaha :
-//   userid: shaileshkushwaha  
-//   pasword : shailesh123
+//   userid:shaileshkushwaha  
+//   pasword :shailesh123
 
 
 // Summarize this entire project context for continuing in a new chat.
@@ -727,29 +728,29 @@ export class AppModule { }
 // - important code
 
 
-// Post tracking number : EG962447172IN
+// Post tracking number :EG962447172IN
 
 
 
 // firebase admin sdk 
 
 
-// set GOOGLE_APPLICATION_CREDENTIALS = E: \Downloads\Hiten\iot2\src\firebase
+// set GOOGLE_APPLICATION_CREDENTIALS = E:\Downloads\Hiten\iot2\src\firebase
 
 
 
 
-// License No : GJ02 20260005824
+// License No :GJ02 20260005824
 // Navy :
 // hvmak.59@gmail.com 
 // #Money@59$
 
-// name change application number : 3297659426 (22/07)
+// name change application number :3297659426 (22/07)
 
 
-// Halisa number : 5755042035318
+// Halisa number :5755042035318
 
-// Digital Instrumental : 
+// Digital Instrumental :
 // RequestID :252600000003985727 
 // Application No 3985727
 
@@ -757,7 +758,7 @@ export class AppModule { }
 
 
 
-// Data Annotation : https://app.dataannotation.tech/workers/inbox?message_type=all
+// Data Annotation :https://app.dataannotation.tech/workers/inbox?message_type=all
 
 // async function printGrid(url) {
 //     const response = await fetch(url);
@@ -773,7 +774,7 @@ export class AppModule { }
 //         const cells = [];
 //         const cellMatches = row.match(/<td[^>]*>([\s\S]*?)<\/td>/gi) || [];
 //         cellMatches.forEach(cell => {
-//             const text = cell.replace(/<[^>]+>/g, '').trim();
+//             const text = cell.replace(/<[^>]+>/g,'').trim();
 //             cells.push(text);
 //         });
 
@@ -783,13 +784,13 @@ export class AppModule { }
 //             const y = parseInt(cells[2]);
 //             if (!isNaN(x) && !isNaN(y) && char) {
 //                 characters[`${x},${y}`] = char;
-//                 maxX = Math.max(maxX, x);
-//                 maxY = Math.max(maxY, y);
+//                 maxX = Math.max(maxX,x);
+//                 maxY = Math.max(maxY,y);
 //             }
 //         }
 //     });
 
-//     console.log(`Grid size: ${maxX+1} x ${maxY+1}, Characters found: ${Object.keys(characters).length}`);
+//     console.log(`Grid size:${maxX+1} x ${maxY+1},Characters found:${Object.keys(characters).length}`);
 
 //     for (let y = 0; y <= maxY; y++) {
 //         let row = '';
@@ -822,11 +823,11 @@ export class AppModule { }
 
 
 
-// technource : applied.... 9624770438 
-// verve systems : applied .... 7069016868
-// rysyth technologies : applied.....6356663508
-// eximium next : applied
-// Hidden Brains Infotechs : applied .... 9898021433
+// technource :applied.... 9624770438 
+// verve systems :applied .... 7069016868
+// rysyth technologies :applied.....6356663508
+// eximium next :applied
+// Hidden Brains Infotechs :applied .... 9898021433
 
 
 // sejda.com - pdf editing 
@@ -864,10 +865,10 @@ export class AppModule { }
 
 
 // Claude insta :
-// You are a content strategist for my Instagram account @[YOUR_INSTAGRAM_HANDLE]. Before giving any strategy, open my Instagram profile tab and analyze the following:
+// You are a content strategist for my Instagram account @[YOUR_INSTAGRAM_HANDLE]. Before giving any strategy,open my Instagram profile tab and analyze the following:
 
 
-// My last 12 posts (format, topic, estimated engagement)
+// My last 12 posts (format,topic,estimated engagement)
 
 // Which content styles I use most (Reels vs Carousels vs Static)
 
@@ -877,19 +878,19 @@ export class AppModule { }
 
 // My current bio and how well it converts
 
-// Once you have analyzed my profile, use that data to inform everything below. Do not give generic advice every recommendation must be based on what you actually see on my profile.
+// Once you have analyzed my profile,use that data to inform everything below. Do not give generic advice every recommendation must be based on what you actually see on my profile.
 
 // My profile context:
 
 // [YOUR AGE]-year-old [FOUNDER / FREELANCER / CREATOR / EMPLOYEE pick one]
 
-// Content niche: [YOUR NICHE e.g. fitness, coding, finance, travel]
+// Content niche:[YOUR NICHE e.g. fitness,coding,finance,travel]
 
-// - Target audience: [WHO YOU WANT TO REACH - e.g. beginner developers, gym beginners, startup founders]
+// - Target audience:[WHO YOU WANT TO REACH - e.g. beginner developers,gym beginners,startup founders]
 
 // [ANY OTHER PLATFORM OR COMMUNITY - e.g. I also run a newsletter / YouTube / Discord]
 
-// - Current follower count: [X]
+// - Current follower count:[X]
 
 // My goals:
 
@@ -905,7 +906,7 @@ export class AppModule { }
 
 // **Step 1 - Profile Audit**
 
-// Based on what you see: what's working, what's not, and 3 quick fixes for my bio/ highlights/profile.
+// Based on what you see:what's working,what's not,and 3 quick fixes for my bio/ highlights/profile.
 
 // *Step 2 - Content Pillars**
 
@@ -919,7 +920,7 @@ export class AppModule { }
 
 // **Step 4 – 1-Week Content Calendar**
 
-// 7 post ideas with: title, format, opening hook (first 3 seconds for Reels or first slide for carousels), and CTA. Make hooks scroll- stopping for [YOUR AUDIENCE].
+// 7 post ideas with:title,format,opening hook (first 3 seconds for Reels or first slide for carousels),and CTA. Make hooks scroll- stopping for [YOUR AUDIENCE].
 
 // **Step 5 - 5 Viral Hook Templates**
 
@@ -937,7 +938,7 @@ export class AppModule { }
 
 
 
-// compressor correct data : 
+// compressor correct data :
 
 // {"device_type":"invtr","device_name":"invt","device_id":"I202603006","date":"25/06/2026",
 // "time":"14:02:03","time_zone":"Asia/Kolkata","latitude":"0","longitude":"0",
@@ -977,7 +978,7 @@ export class AppModule { }
 
 
 
-// startOfDate, endOfDate = others 
+// startOfDate,endOfDate = others 
 
 // await this.telemetryPayloadService.findLatestTPLForATimePeriod
 // await this.telemetryPayloadService.findForATimePeriodInAsc
@@ -1017,24 +1018,24 @@ export class AppModule { }
 
 
 
-// NICL : 
+// NICL :
 // https://ibpsreg.ibps.in/nicljul26/
-// user : 852002670
-// pas : 278ULBME
+// user :852002670
+// pas :278ULBME
 
 
 
 // EPFO 
-// UAN : 102085897847
-// PASS : #Money@59$02
+// UAN :102085897847
+// PASS :#Money@59$02
 
 
 
-// Handshake Ai : https://ai.joinhandshake.com/fellow/onboarding
+// Handshake Ai :https://ai.joinhandshake.com/fellow/onboarding
 
 
-// PAN Token : 0211196130
-// Ack No : 881153280158384
+// PAN Token :0211196130
+// Ack No :881153280158384
 
 
 
@@ -1043,7 +1044,7 @@ export class AppModule { }
 
 // I recently applied for the Software Developer position at Adani (application received confirmation on 21 July) and wanted to reach out directly.
 
-// I'm currently working as a backend developer at Hermes Technologies, building IoT telemetry systems using NestJS, TypeScript, PostgreSQL, and industrial protocols like Modbus/SCADA — alongside pursuing an M.Tech in Cybersecurity. Given Adani's scale in infrastructure and energy, I thought my background in industrial/IoT backend systems could be a strong fit for the kind of platforms your team builds.
+// I'm currently working as a backend developer at Hermes Technologies,building IoT telemetry systems using NestJS,TypeScript,PostgreSQL,and industrial protocols like Modbus/SCADA — alongside pursuing an M.Tech in Cybersecurity. Given Adani's scale in infrastructure and energy,I thought my background in industrial/IoT backend systems could be a strong fit for the kind of platforms your team builds.
 
 // Would really appreciate it if you could take a look at my application or point me toward the right person handling this role. Happy to share my resume directly if useful.
 
@@ -1051,14 +1052,14 @@ export class AppModule { }
 // Hitenkumar Makwana
 
 
-// Darpan Pandya — Talent Acquisition, Adani Ports & SEZ / Adani Total — has actively posted IT Security & tech-adjacent roles in Ahmedabad. Closest match to tech hiring I found.
-// Paresh Meharawat — TA Specialist, but tagged to Adani Cements — probably not your BU.
-// Neeraj Kumar and Aishwarya Singh — generic "Adani Group" TA titles, unclear which vertical.
+// Darpan Pandya — Talent Acquisition,Adani Ports & SEZ / Adani Total — has actively posted IT Security & tech-adjacent roles in Ahmedabad. Closest match to tech hiring I found.
+// Paresh Meharawat — TA Specialist,but tagged to Adani Cements — probably not your BU.
+// Neeraj Kumar and Aishwarya Singh — generic "Adani Group" TA titles,unclear which vertical.
 
 
 
 
-// function horizontalCylinderVolume(radius: number, length: number, fillHeight: number): number {
+// function horizontalCylinderVolume(radius:number,length:number,fillHeight:number):number {
 //   const r = radius;
 //   const h = fillHeight;
 
@@ -1077,7 +1078,7 @@ export class AppModule { }
 
 
 
-// Tender : 
+// Tender :
 
 // Subscribe topic 
 // rtsg-1/ongridrooftop/{IMEI}/info/sub
@@ -1090,27 +1091,27 @@ export class AppModule { }
 // rtsg-1/ongridrooftop/{IMEI}/heartbeat/pub
 
 
-// Ex : rtsg-1/ongridrooftop/123456123456123/data/pub 
+// Ex :rtsg-1/ongridrooftop/123456123456123/data/pub 
 
-// sample data json : annexure 2 (page 131)
+// sample data json :annexure 2 (page 131)
 // {
-//   "VD": 5,
-//   "TIMESTAMP": "2026-07-27 14:32:10",
-//   "MAXINDEX": 96,
-//   "INDEX": 68,
-//   "LOAD": 0,
-//   "STINTERVAL": 5,
-//   "MSGID": "",
-//   "DATE": 260727,    ddmmyy
-//   "IMEI": "123456123456123",
-//   "ASN_32": 34123450,
+//   "VD":5,
+//   "TIMESTAMP":"2026-07-27 14:32:10",
+//   "MAXINDEX":96,
+//   "INDEX":68,
+//   "LOAD":0,
+//   "STINTERVAL":5,
+//   "MSGID":"",
+//   "DATE":260727,   ddmmyy
+//   "IMEI":"123456123456123",
+//   "ASN_32":34123450,
 
-//   "IS-10-2-3--IST": 1,
-//   "IS-10-2-3--DCV1": 342.38,
-//   "IS-10-2-3--DCI1": 6.01,
-//   "IS-10-2-3--DCKW1": 2.07,
-//   "IS-10-2-3--RPHV": 254.10,
-//   "IS-10-2-3--RPHI": 2.77, 
+//   "IS-10-2-3--IST":1,
+//   "IS-10-2-3--DCV1":342.38,
+//   "IS-10-2-3--DCI1":6.01,
+//   "IS-10-2-3--DCKW1":2.07,
+//   "IS-10-2-3--RPHV":254.10,
+//   "IS-10-2-3--RPHI":2.77,
 //   ..... 
 // }
 
@@ -1164,9 +1165,9 @@ export class AppModule { }
 
 // tmp,flwrt,prs,corrct volume,daily volume
 
-// flwrt, volume  
+// flwrt,volume  
 
-// change topic : HrmsIOT/Fm/RtBn1/Gmb1/info
+// change topic :HrmsIOT/Fm/RtBn1/Gmb1/info
 // call saurabh - is rs232 available or not 
 
 
@@ -1198,16 +1199,16 @@ export class AppModule { }
 // AG-1621 
 // AM-201 
 
-// done : https://jobs.siemens.com/en_US/externaljobs/JobDetail/509113 : password : #Money@59$2002
-// done : https://n26.com/en-eu/careers/positions/8108866/apply
+// done :https://jobs.siemens.com/en_US/externaljobs/JobDetail/509113 :password :#Money@59$2002
+// done :https://n26.com/en-eu/careers/positions/8108866/apply
 
 
 
-// txn id : RPD010920261744391788264879742
+// txn id :RPD010920261744391788264879742
 
 
-// Election complaint id: NGS06G080926923364
-// Adhar complaint id : S2013196289000 (srn)
+// Election complaint id:NGS06G080926923364
+// Adhar complaint id :S2013196289000 (srn)
 
 
 
@@ -1216,21 +1217,21 @@ export class AppModule { }
 
 
 
-// Marksheet index number : 24-08451
+// Marksheet index number :24-08451
 
 // Free offers
 // https://resourify.com/latest?ref=header
-// deepgram : https://resourify.com/resources/deepgram?ref=body
+// deepgram :https://resourify.com/resources/deepgram?ref=body
 
 
-// prompts : 
-// grok : https://www.media.io/image-effects/grok-content-moderated-try-a-different-idea.html
-// alternative : https://ko2bot.com/join?ref=8UO676SV
+// prompts :
+// grok :https://www.media.io/image-effects/grok-content-moderated-try-a-different-idea.html
+// alternative :https://ko2bot.com/join?ref=8UO676SV
 
 
 
 // DigiWogen 
-// career@digiwagon.com, hello@digiwagon.com 
+// career@digiwagon.com,hello@digiwagon.com 
 // +91 97275 58794
 
 
@@ -1239,11 +1240,11 @@ export class AppModule { }
 // Hitu.Makwana1
 
 // https://techseria.com/company/careers/jobs/nodejs-nestjs-backend-developer
-// Techseria : +91 6355 201016
+// Techseria :+91 6355 201016
 
 
 
-// Energy meter : 
+// Energy meter :
 // mosquitto_sub -h hermesmqtt.com -t HrmsIOT/DrRtvAttaV1/info/2026090001 -u hermes -P "4iHuC+=NL6R*t7=YU6Ew"
 
 
@@ -1270,21 +1271,21 @@ export class AppModule { }
 
 
 
-// private topicSubscribersMap = new Map<String, String>();
+// private topicSubscribersMap = new Map<String,String>();
 
-// setSubscriberToTopic(token: string, topic: string) {
-//         this.topicSubscribersMap.set(topic, token);
+// setSubscriberToTopic(token:string,topic:string) {
+//         this.topicSubscribersMap.set(topic,token);
 //     }
 
-//     getSubscriberForTopic(topic: string) {
+//     getSubscriberForTopic(topic:string) {
 //         return this.topicSubscribersMap.get(topic);
 //     }
 
-//     deleteSubscriberForTopic(topic: string) {
+//     deleteSubscriberForTopic(topic:string) {
 //         return this.topicSubscribersMap.delete(topic);
 //     }
 
-//     hasSubscriberToTopic(topic: string) {
+//     hasSubscriberToTopic(topic:string) {
 //         return this.topicSubscribersMap.has(topic);
 //     }
 
@@ -1292,10 +1293,10 @@ export class AppModule { }
 
 
 
-// async getVirtualDeviceIds(assetIds: string[]): Promise<Map<string, string>> {
+// async getVirtualDeviceIds(assetIds:string[]):Promise<Map<string,string>> {
 
-//     const result = new Map<string, string>();
-//     const missingAssetIds: string[] = [];
+//     const result = new Map<string,string>();
+//     const missingAssetIds:string[] = [];
 
 //     for (const assetId of assetIds) {
 
@@ -1322,30 +1323,30 @@ export class AppModule { }
 //         missingAssetIds,
 //     );
 
-//     for (const [assetId, virtualDeviceId] of missingAssetVdMap) {
+//     for (const [assetId,virtualDeviceId] of missingAssetVdMap) {
 
-//         this.assetVirtualDeviceMap.set(assetId, virtualDeviceId);
+//         this.assetVirtualDeviceMap.set(assetId,virtualDeviceId);
 
-//         result.set(assetId, virtualDeviceId);
+//         result.set(assetId,virtualDeviceId);
 //     }
 
 //     return result;
 // }
 
-// getVirtualDeviceId(assetId: string) {
+// getVirtualDeviceId(assetId:string) {
 //     return this.assetVirtualDeviceMap.get(
 //         assetId,
 //     );
 // }
 
-// setVirtualDeviceId(assetId: string, virtualDeviceId: string) {
+// setVirtualDeviceId(assetId:string,virtualDeviceId:string) {
 //     this.assetVirtualDeviceMap.set(
 //         assetId,
 //         virtualDeviceId,
 //     );
 // }
 
-// deleteVirtualDevice(assetId: string) {
+// deleteVirtualDevice(assetId:string) {
 //     this.assetVirtualDeviceMap.delete(
 //         assetId,
 //     );
@@ -1353,7 +1354,7 @@ export class AppModule { }
 
 
 
-// in capture service : after adaptor
+// in capture service :after adaptor
 // assetID EnergyMeter
 // after metric atribute adaptor
 // after fetchign maa
@@ -1361,7 +1362,7 @@ export class AppModule { }
 // After calculate
 // reqId 2d2a4fc2-8a56-487c-b1fa-5e42b8957a92
 // after save
-// No of telemetry alerts sent : 0
+// No of telemetry alerts sent :0
 // after manageAlert
 
 
@@ -1374,48 +1375,48 @@ export class AppModule { }
 
 
 
-// E-Samaj kalyan 
-// userId : 260614012
-// Password : Hitu.Mak1 
+// E-Samaj kalyan  
+// userId :260614012
+// Password :Hitu.Mak1 
 
 
 // HrmsIOT/Rtv/{{RMU Device Id}}/Cmd/Pub
 // {
-// 	“msgId”: ‘9a2c689f’
-// 	“timestamp”: ‘2026-09-24 13:08:32’	RMU timestamp
-// 	“param”: ‘power’
-// 	“value”: 64,
-// 	“status”: ‘ok’		Possible values: ‘ok’/ ‘error’
-// 	“errDscr”: ‘timeout’	Applicable only if status == ‘error’
+// 	“msgId”:‘9a2c689f’
+// 	“timestamp”:‘2026-09-24 13:08:32’	RMU timestamp
+// 	“param”:‘power’
+// 	“value”:64,
+// 	“status”:‘ok’		Possible values:‘ok’/ ‘error’
+// 	“errDscr”:‘timeout’	Applicable only if status == ‘error’
 // }
 
 
 // {
-// 	“slaveId”: ‘’,
-// 	“msgId”: ‘9a2c689f’,
-// 	“timestamp”: ‘2026-09-24 13:08:32’	Server timestamp
-// 	“type”: ‘config’		Possible values: config or ondemand. Config - write, ondemand - read
-// 	“param”: ‘interval’
-// 	“newValue”: 120	Applicable only for type = config
+// 	“slaveId”:‘’,
+// 	“msgId”:‘9a2c689f’,
+// 	“timestamp”:‘2026-09-24 13:08:32’	Server timestamp
+// 	“type”:‘config’		Possible values:config or ondemand. Config - write,ondemand - read
+// 	“param”:‘interval’
+// 	“newValue”:120	Applicable only for type = config
 // }
 
 
 // {
-// 	“msgId”: ‘9a2c689f’
-// 	“timestamp”: ‘2026-09-24 13:08:32’	RMU timestamp
-// 	“param”: ‘interval’
-// 	“value”: 120,
-// 	“status”: ‘ok’		Possible values: ‘ok’/ ‘error’
-// 	“errDscr”: ‘timeout’	Applicable only if status == ‘error’
+// 	“msgId”:‘9a2c689f’
+// 	“timestamp”:‘2026-09-24 13:08:32’	RMU timestamp
+// 	“param”:‘interval’
+// 	“value”:120,
+// 	“status”:‘ok’		Possible values:‘ok’/ ‘error’
+// 	“errDscr”:‘timeout’	Applicable only if status == ‘error’
 // }
 
 
 
-// Rtu-Command : 
+// Rtu-Command :
 
 // mosquitto_sub -h hermesmqtt.com -t HrmsIOT/Rtv/EM-2026090001-2/Cmd/Sub -u hermes -P "4iHuC+=NL6R*t7=YU6Ew"
 // mosquitto_sub -h hermesmqtt.com -t HrmsIOT/Rtv/2026090001/Cmd/Sub -u hermes -P "4iHuC+=NL6R*t7=YU6Ew"
-// Rmu : mosquitto_pub -h hermesmqtt.com -t HrmsIOT/Rtv/EM-2026090001-2/Cmd/Pub -u hermes -P "4iHuC+=NL6R*t7=YU6Ew" -m '{“msgId”: "5b3c4496c1c7",“timestamp”: "2026-09-28 09:57:32",“param”: "power",“value”: 64,“status”: "ok",“errDscr”: ""}'
+// Rmu :mosquitto_pub -h hermesmqtt.com -t HrmsIOT/Rtv/EM-2026090001-2/Cmd/Pub -u hermes -P "4iHuC+=NL6R*t7=YU6Ew" -m '{“msgId”:"5b3c4496c1c7",“timestamp”:"2026-09-28 09:57:32",“param”:"power",“value”:64,“status”:"ok",“errDscr”:""}'
 // mosquitto_pub -h hermesmqtt.com -t "HrmsIOT/Rtv/2026090001/Cmd/Pub" -u "hermes" -P "4iHuC+=NL6R*t7=YU6Ew" -m "{\"msgId\":\"ff0d7592956f\",\"timestamp\":\"2026-09-30 10:57:32\",\"param\":\"power\",\"value\":64,\"status\":\"ok\",\"errDscr\":\"\"}"
 // mosquitto_pub -h hermesmqtt.com -t "HrmsIOT/Rtv/2026090001/Cmd/Pub" -u "hermes" -P "4iHuC+=NL6R*t7=YU6Ew" -m "{"msgId":"ff0d7592956f","timestamp":"2026-09-30 10:57:32","param":"power","value":64,"status":"ok","errDscr":""}"
 
@@ -1437,13 +1438,13 @@ export class AppModule { }
 
 // {"slaveId":"2","msgId":"58180b8f1f6b","timestamp":"2026-10-01T11:24:25.073Z","type":"read","addr":"6235","param":"power","dataType":"uint16","valueType":"HoldingRegister","multiplier":0.1,"fieldSize":1}
 
-// Testing : 
+// Testing :
 // command send  for write = {"slaveId":1,"msgId":"2d75a5da","timestamp":"2026-10-08 11:40:46","type":"write","addr":1078,"param":"power","value":1000,"dataType":"uint16_ab","valueType":"Single"}
 // response from rmu write = {"msgId":"2d75a5da","timestamp":"2026-10-08 11:40:48","param":"power","value":1000,"status":"ok"}
 
 
 
-// sunita pan :  [0218482083]  
+// sunita pan : [0218482083]  
 // N-881134115712841
 
 
@@ -1451,29 +1452,29 @@ export class AppModule { }
 
 
 
-// [debug] [2026-10-10 14:32:14.154] [AssetService] findNotificationContacts : Find notification contacts for asset : compressor
+// [debug] [2026-10-10 14:32:14.154] [AssetService] findNotificationContacts :Find notification contacts for asset :compressor
 // {
-//   phoneNumbers: [ '916353921545' ],
-//   emailAddresses: [ 'hiten.makwana7698@gmail.com' ]
+//   phoneNumbers:[ '916353921545' ],
+//   emailAddresses:[ 'hiten.makwana7698@gmail.com' ]
 // }
 // in wp
 // wp sent successfully
-// WP RESPONSE: {
-//   "messaging_product": "whatsapp",
-//   "contacts": [
+// WP RESPONSE:{
+//   "messaging_product":"whatsapp",
+//   "contacts":[
 //     {
-//       "input": "916353921545",
-//       "wa_id": "916353921545"
+//       "input":"916353921545",
+//       "wa_id":"916353921545"
 //     }
 //   ],
-//   "messages": [
+//   "messages":[
 //     {
-//       "id": "wamid.HBgMOTE2MzUzOTIxNTQ1FQIAERgSNTA5NkRDMENGODU2Q0U5OTA4AA==",
-//       "message_status": "accepted"
+//       "id":"wamid.HBgMOTE2MzUzOTIxNTQ1FQIAERgSNTA5NkRDMENGODU2Q0U5OTA4AA==",
+//       "message_status":"accepted"
 //     }
 //   ]
 // }
-// WP STATUS: 200
+// WP STATUS:200
 
 
 
@@ -1501,11 +1502,11 @@ export class AppModule { }
 
 
 // 2655 
-// Server cert subject: [Object: null prototype] { CN: 'MySQL-Server' }
-// Server cert SAN: undefined
+// Server cert subject:[Object:null prototype] { CN:'MySQL-Server' }
+// Server cert SAN:undefined
 
 
-// pan s : KTNPM5510B
+// pan s :KTNPM5510B
 
 
 
@@ -1524,15 +1525,16 @@ export class AppModule { }
 
 
 
-// @Column({ type: 'varchar', nullable: true })
-// deletedBy?: string | null;
+// @Column({ type:'varchar',nullable:true })
+// deletedBy?:string | null;
 
 
+// LinkedIn : https://www.linkedin.com/in/hiten-makwana-809226203/
 
-// RRB: A226285885581
+// RRB:A226285885581
 
 // load balancer :
-// Amazon elb, google could LookupsBase, microsoft azure lb 
+// Amazon elb,google could LookupsBase,microsoft azure lb 
 
 
 
@@ -1540,10 +1542,14 @@ export class AppModule { }
 
 
 
-// Karnatak : 
-// couriour : AMD33008324
+// Karnatak :  
+// couriour :AMD33008324
 // mosquitto_sub -h hermesmqtt.com -t test1234 -u hermes -P 4iHuC+=NL6R*t7=YU6Ew
 // mosquitto_sub -h hermesmqtt.com -t HrmsIOT/LNGStrg/RtBn1/Kar1/inf -u hermes -P 4iHuC+=NL6R*t7=YU6Ew
+
+// for publish 
+// mosquitto_pub -h hermesmqtt.com -t HrmsIOT/LNGStrg/RtBn1/Kar1/inf -u hermes -P "4iHuC+=NL6R*t7=YU6Ew" -m '{"device_type":"lng1","device_name":"burak","device_id":"I202610001","date":"05/11/2026","time":"09:00:00","time_zone":"Asia/Kolkata","latitude":"0","longitude":"0","software_ver":"SM-1.03.D20_4G","signal_strength":"4","valid":true,"data":{"slave_id":"1","vprzrTemp2":0,"vprzrTemp1":0,"pmpTmp":0,"lngLvl1":0,"lngPrs1":0,"lngLvl2":0,"lngPrs2":0,"stts":0,"dtctr":0 }}'
+// mosquitto_pub -h hermesmqtt.com -t HrmsIOT/LNGStrg/RtBn1/Kar1/inf -u hermes -P "4iHuC+=NL6R*t7=YU6Ew" -m '{"device_type":"flwmtr","device_name":"burak","device_id":"I202610001","date":"05/11/2026","time":"17:30:30","time_zone":"Asia/Kolkata","latitude":"0","longitude":"0","software_ver":"SM-1.03.D20_4G","signal_strength":"4","valid":true,"data":{"slave_id":"2","temp":30,"snsrV":45,"vlcty":10,"dlvryFlwrt":32,"ttlHndrd":200,"ttlRmndr":35,"al":1,"unit":0,"testBits":1}}'
 
 // {"device_type":"lng1","device_name":"burak","device_id":"I202610001","date":"23/10/2026",
 // "time":"15:53:27","time_zone":"Asia/Kolkata","latitude":"0","longitude":"0",
@@ -1556,32 +1562,59 @@ export class AppModule { }
 // "software_ver":"SM-1.03.D20_4G","signal_strength":"4","valid":false,"data":{"slave_id":"2","temp":0,
 // "snsrV":0,"vlcty":0,"flwrt":0,"ttlHndrd":0,"ttlRmndr":0,"al":0,"unit":0,"testBits":0}}
 
+// {"device_type":"lng1","device_name":"burak","device_id":"I202610001","date":"12/11/2026","time":"09:20:00","time_zone":"Asia/Kolkata","latitude":"0","longitude":"0","software_ver":"SM-1.03.D20_4G","signal_strength":"4","valid":true,"data":{"slave_id":"1","vprzrTemp2":21,"vprzrTemp1":11,"pmpTmp":25,"lngLvl1":33,"lngPrs1":26,"lngLvl2":19,"lngPrs2":48,"stts":32,"dtctr":11}}
+// {"device_type":"flwmtr","device_name":"burak","device_id":"I202610001","date":"12/11/2026","time":"09:20:30","time_zone":"Asia/Kolkata","latitude":"0","longitude":"0","software_ver":"SM-1.03.D20_4G","signal_strength":"4","valid":true,"data":{"slave_id":"2","temp":36,"snsrV":50,"vlcty":15,"dlvryFlwrt":39,"ttlHndrd":340,"ttlRmndr":37,"al":7,"unit":1,"testBits":20}}
 
-// choice number : 
+
+// new rmu 
+// {"device_type":"lng1","device_name":"burak","device_id":"I202610001","date":"23/11/2026","time":"16:47:56","time_zone":"Asia/Kolkata","latitude":"0","longitude":"0","software_ver":"SM-1.03.D20_4G","signal_strength":"3","valid":false,"data":{"slave_id":"1","vprzrTemp2":0,"vprzrTemp1":0,"pmpTmp":0,"lngLvl1":0,"lngPrs1":0,"lngLvl2":0,"lngPrs2":0,"stts":0,"dtctr":0}}
+// {"device_type":"flwmtr","device_name":"burak","device_id":"I202610001","date":"23/11/2026","time":"16:47:56","time_zone":"Asia/Kolkata","latitude":"0","longitude":"0","software_ver":"SM-1.03.D20_4G","signal_strength":"3","valid":false,"data":{"slave_id":"2","temp":0,"snsrV":0,"vlcty":0,"dlvryFlwrt":0,"ttlHndrd":0,"ttlRmndr":0,"al":0,"unit":0,"testBits":0}}
+
+
+
+// choice number :
 // rhtzkclf
-
 
 // couriar rmu to karnatak...detials are in email 
 // check sim card also in rmu
-
 
 // netsh wlan show profile name="Hermes" key=clear
 // htdgchange2709
 
 
-
-// Telemetry payload index : 
+// Telemetry payload index :
 // CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_tp_asset_metric_period
-// ON public.telemetry_payload ("assetId", "metricMetricsattributeid", "metricTxncaptureperiod");
+// ON public.telemetry_payload ("assetId","metricMetricsattributeid","metricTxncaptureperiod");
 
 // CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_tp_asset_period
-// ON public.telemetry_payload ("assetId", "metricTxncaptureperiod");
+// ON public.telemetry_payload ("assetId","metricTxncaptureperiod");
 
 // DROP INDEX CONCURRENTLY IF EXISTS public.idx_tp_asset_metric_period;
 // DROP INDEX CONCURRENTLY IF EXISTS public.idx_tp_asset_period;
 
-// SELECT indexname, indexdef
+// SELECT indexname,indexdef
 // FROM pg_indexes
 // WHERE tablename = 'telemetry_payload';
+
+
+
+// without index + with log =  min 
+// without index + without log = 1.28 min 
+// without index + without log = min 
+// without index + without log =  min 
+
+
+
+// logicrays - 9328384736
+// sourceved - 9875073041
+// techeniac - 8401284730
+// codetrade - 6354314483
+// iconflux - 9512787877
+
+
+
+// Jeevan paraman Id : 0038179255
+
+
 
 

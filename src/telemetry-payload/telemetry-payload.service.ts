@@ -132,6 +132,7 @@ export class TelemetryPayloadService {
             metricDate.getSeconds(),
             metricDate.getMilliseconds(),
           );
+          console.log("incoming time", incomingRefMetricTime);
           if (
             isIncomingTimeAfterThreshold(
               incomingRefMetricTime,

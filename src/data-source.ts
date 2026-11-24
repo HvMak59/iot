@@ -60,26 +60,31 @@ dotenv.config();
 export const AppDataSource = new DataSource({
   /*Postgres configurations*/
   type: 'postgres',
-  host: process.env.DB_HOST,
+  host: 'localhost',
   port: parseInt(process.env.DB_PORT ?? '5432', 10),
-  username: process.env.DB_USERNAME,
-  password: process.env.DB_PASSWORD,
-  database: process.env.DB_NAME,
-  ssl:
-    process.env.DB_SSL === 'true'
-      ? ({
-        rejectUnauthorized: true,
-        ca: process.env.DB_SSL_CA_PATH
-          ? fs.readFileSync(process.env.DB_SSL_CA_PATH, 'utf8')
-          : process.env.DB_SSL_CA?.replace(/\\n/g, '\n'),
-        checkServerIdentity: (host: string, cert: any) => {
-          console.log('Server cert subject:', cert.subject);
-          console.log('Server cert SAN:', cert.subjectaltname);
+  // username: process.env.DB_USERNAME,
+  // password: process.env.DB_PASSWORD,
+  // database: process.env.DB_NAME,
 
-          return undefined;
-        }
-      } as any)
-      : false,
+  username: 'postgres',
+  password: 'hiten1234',
+  database: 'iot',
+
+  // ssl:
+  //   process.env.DB_SSL === 'true'
+  //     ? ({
+  //       rejectUnauthorized: true,
+  //       ca: process.env.DB_SSL_CA_PATH
+  //         ? fs.readFileSync(process.env.DB_SSL_CA_PATH, 'utf8')
+  //         : process.env.DB_SSL_CA?.replace(/\\n/g, '\n'),
+  //       checkServerIdentity: (host: string, cert: any) => {
+  //         console.log('Server cert subject:', cert.subject);
+  //         console.log('Server cert SAN:', cert.subjectaltname);
+
+  //         return undefined;
+  //       }
+  //     } as any)
+  //     : false,
 
 
   /* Sqlite configurations */
@@ -87,6 +92,7 @@ export const AppDataSource = new DataSource({
     database: "/home/dipeniot/SqliteDBFiles/iotdev", */
 
   /* Common configurations */
+
   entities: [
     User,
     Org,
@@ -139,7 +145,8 @@ export const AppDataSource = new DataSource({
     EventInstance,
   ],
   //entities: ["./entity/*.ts"],
-  synchronize: process.env.DB_SYNCHRONIZE === 'true',
+  // synchronize: process.env.DB_SYNCHRONIZE === 'true',
+  synchronize: false,
   logging: process.env.DB_LOGGING === 'true',
   migrations: [],
   subscribers: [],

@@ -36,7 +36,7 @@ export class CurrentOpenAlert {
 
   @BeforeInsert()
   setID() {
-    this.id = this.getKey();
+    this.id = this.getPrimaryKey();
   }
 
   @Column()
@@ -198,6 +198,10 @@ export class CurrentOpenAlert {
       KEY_SEPARATOR +
       this.alertId
     );
+  }
+
+  getPrimaryKey() {
+    return this.getKey() + KEY_SEPARATOR + new Date(this.openDateTime);
   }
 
   toString() {

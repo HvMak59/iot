@@ -257,6 +257,8 @@ export function getPeriodTime(
 ): Date {
   let txnDate = new Date(txnCaptureTime);
   let txnCapturePeriod: Date;
+  console.log("freq", frequency);
+  console.log("type", typeof (frequency));
   switch (frequency) {
     case MetricsFrequency.INSTANT:
       txnCapturePeriod = txnDate;
@@ -281,6 +283,7 @@ export function getPeriodTime(
       break;
     default:
       txnCapturePeriod = txnCaptureTime;
+      // txnCapturePeriod = txnDate;
       break;
   }
   return txnCapturePeriod;

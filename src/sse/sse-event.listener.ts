@@ -25,40 +25,64 @@ export class TelemetryEventsListener {
         private readonly deviceTypeMetricsAttributeService: DeviceTypeMetricsAttributeService,
     ) { }
 
+
     // @OnEvent('telemetry.inserted')
     // async handleTelemetryInserted(payloads: CurrentTelemetryPayload[]) {
-    //     console.log("listener");
-    //     if (!payloads || payloads.length === 0) return;
+    //     const fnName = this.handleTelemetryInserted.name;
 
-    //     const currentTeleMPylds = await this.currentTelemetryPayloadService.findByIds(payloads.map(s => s.id));
-
-    //     const groupedByVd = new Map<string, CurrentTelemetryPayload[]>();
-
-    //     for (const payload of currentTeleMPylds) {
-    //         const vd = payload.virtualDeviceId;
-
-    //         if (!vd) {
-    //             this.logger.error(`virtualDevice missing`);
-    //             continue;
-    //         }
-    //         const key = vd;
-
-    //         if (!groupedByVd.has(key)) {
-    //             groupedByVd.set(key, []);
-    //         }
-
-    //         groupedByVd.get(key)!.push(payload);
+    //     if (!payloads || payloads.length === 0) {
+    //         this.logger.error(`Empty payloads`);
+    //         return;
     //     }
 
-    //     for (const [virtualDeviceId, devicePayloads] of groupedByVd.entries()) {
-    //         console.log("Calling sse");
-    //         this.telemetrySseService.publish(virtualDeviceId, devicePayloads);
+    //     const assetIds = _.uniq(payloads.map((p) => p.assetId).filter(Boolean));
+
+    //     for (const assetId of assetIds) {
+    //         const aCPSs = await this.aCPSService.findByAssetID(assetId!);
+
+    //         if (_.isNil(aCPSs) || aCPSs.length === 0) {
+    //             this.logger.warn(
+    //                 `${fnName} No ACPS found for asset ${assetId}, skipping`,
+    //             );
+    //             continue;
+    //         }
+
+    //         this.logger.debug(
+    //             `${fnName} Found ${aCPSs.length} ACPS for asset ${assetId}`,
+    //         );
+
+    //         const aCPSByKey = new Map<string, AssetCurrentPerformanceSource>();
+    //         const deviceTypeIDSet = new Set<string>();
+
+    //         for (const aCPS of aCPSs) {
+    //             const aCPSObj = new AssetCurrentPerformanceSource(aCPS);
+    //             aCPSByKey.set(aCPSObj.getKey(), aCPSObj);
+    //             if (aCPSObj.virtualDevice?.deviceTypeId) {
+    //                 deviceTypeIDSet.add(aCPSObj.virtualDevice.deviceTypeId);
+    //             }
+    //         }
+
+    //         let dTMAByKey: { [key: string]: DeviceTypeMetricsAttribute[] } = {};
+    //         if (deviceTypeIDSet.size > 0) {
+    //             dTMAByKey =
+    //                 await this.deviceTypeMetricsAttributeService.dTMAsByDeviceTypeAndMA(
+    //                     { csvDeviceTypeIDs: [...deviceTypeIDSet].join(',') },
+    //                     false,
+    //                     true,
+    //                 );
+    //         }
+
+    //         const aCPSRepo = new AssetCurrentPerformanceSourceRepo(aCPSs);
+    //         const findCTPLDTOs = aCPSRepo.getFindCTPLDTOs();
+    //         const cTPLs =
+    //             await this.currentTelemetryPayloadService.findByMultipleConditions(
+    //                 findCTPLDTOs,
+    //             );
     //     }
     // }
 
-
     private myWorking = '30-jun';
-    // @OnEvent('telemetry.inserted')
+    @OnEvent('telemetry.inserted')
     async handleTelemetryInserted(payloads: CurrentTelemetryPayload[]) {
         const fnName = this.handleTelemetryInserted.name;
         if (!payloads || payloads.length === 0) return;
@@ -77,7 +101,7 @@ export class TelemetryEventsListener {
 
             const aCPSByKey = new Map<string, AssetCurrentPerformanceSource>();
             const deviceTypeIDSet = new Set<string>();
-
+            // 
             for (const aCPS of aCPSs) {
                 console.log("in acps loop");
                 const aCPSObj = new AssetCurrentPerformanceSource(aCPS);

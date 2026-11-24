@@ -2695,7 +2695,7 @@ export class IotServerService {
       const savedTelemetryPayloads = await this.telemetryPayloadService.create(
         telemetryPayloads,
       );
-
+      // 
       const savedCurrentTelemetryPayloads =
         await this.currentTelemetryPayloadService.createV2(telemetryPayloads);
 
@@ -3597,7 +3597,7 @@ export class IotServerService {
     for (const [metricId, payloads] of Object.entries(payloadsByMetric)) {
       const telemetryPayloadsRepo = new TelemetryPayloadsRepo(payloads);
       const telemetryDevicesWithMetrics = telemetryPayloadsRepo.telemetryDevicesWithMetrics();
-
+      // 
       let telemetryDisplayProperty: TelemetryDisplayProperty = {
         displayName: metricId,
         metricsAttributeId: metricId,
