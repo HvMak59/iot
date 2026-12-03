@@ -133,10 +133,10 @@ export class IotServerController {
     @Query('csvOrgIDs') csvOrgIDs: string,
     @Query('assetTypeID') assetTypeID: string,
   ) {
-    // return this.iotServerService.getAssetTypeCurrentPerformanceTelemetry(
-    //   csvOrgIDs,
-    //   assetTypeID,
-    // );
+    return this.iotServerService.getAssetTypeCurrentPerformanceTelemetry(
+      csvOrgIDs,
+      assetTypeID,
+    );
   }
 
   @Get('assetPerfTelemetryForAllMetricsAttributes')

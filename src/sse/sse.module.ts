@@ -6,6 +6,7 @@ import { CurrentTelemetryPayloadModule } from "src/current-telemetry-payload/cur
 import { TelemetryEventsListener } from "./sse-event.listener";
 import { AssetCurrentPerformanceSourceModule } from "src/asset-current-performance-source/asset-current-performance-source.module";
 import { DeviceTypeMetricsAttributeModule } from "src/device-type-metrics-attribute/device-type-metrics-attribute.module";
+import { IotServerModule } from "src/iot-server/iot-server.module";
 
 
 @Module({
@@ -13,7 +14,8 @@ import { DeviceTypeMetricsAttributeModule } from "src/device-type-metrics-attrib
         TelemetryPayloadModule,
         CurrentTelemetryPayloadModule,
         AssetCurrentPerformanceSourceModule,
-        DeviceTypeMetricsAttributeModule
+        DeviceTypeMetricsAttributeModule,
+        IotServerModule
     ],
     controllers: [SseController],
     providers: [SseService, TelemetryEventsListener],

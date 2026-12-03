@@ -1100,6 +1100,49 @@ export class CronJobsService {
 
 
 
+
+
+    // @Cron('*/5 * * * *')
+    // async handleAssetTypeTelemetryCron(){
+    //     const fnName = this.handleAssetTypeTelemetryCron.name;
+
+    //     const activeStreams = Array.from(
+    //         this.assetTypeStreams.keys(),
+    //     );
+
+    //     if (_.isEmpty(activeStreams)) {
+    //         this.logger.debug(
+    //             `${fnName} : No active Asset Type SSE streams`,
+    //         );
+    //         return;
+    //     }
+
+    //     this.logger.debug(
+    //         `${fnName} : Processing ${activeStreams.length} Asset Type streams`,
+    //     );
+
+    //     for (const key of activeStreams) {
+    //         const streamData = this.assetTypeStreamSubscriptions.get(key);
+
+    //         if (!streamData || !this.assetTypeStreams.has(key)) {
+    //             continue;
+    //         }
+
+    //         await this.handleAssetTypeTelemetry(
+    //             streamData.csvOrgIDs,
+    //             streamData.assetTypeID,
+    //         );
+    //     }
+    // }
+
+    private ar = 4;
+
+
+
+
+
+
+
     // async aggregateParent(parent: VirtualDevice) {
     //     const fName = this.aggregateParent.name;
 

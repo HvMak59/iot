@@ -7,11 +7,13 @@
 import { Alert } from 'src/alert/entities/alert.entity';
 import { KEY_SEPARATOR } from 'src/app_config/constants';
 import { AssetCurrentPerformanceSource } from 'src/asset-current-performance-source/entities/asset-current-performance-source.entity';
+import { AssetType } from 'src/asset-type/entities/asset-type.entity';
 import { AuditDateTime } from 'src/audit_attribute/entities/audit_date_time.entity';
 import { CurrentOpenAlert } from 'src/current-open-alert/entities/current-open-alert.entity';
 import { CurrentTelemetryPayload } from 'src/current-telemetry-payload/entities/current-telemetry-payload.entity';
 import { EventInstance } from 'src/event-instance/entities/event-instance.entity';
 import { Org } from 'src/org/entities/org.entity';
+import { Unit } from 'src/unit/entities/unit.entity';
 import { VirtualDevice } from 'src/virtual-device/entities/virtual-device.entity';
 import {
     Entity,
@@ -59,15 +61,15 @@ export class Asset {
     @Column({ unique: true })
     name: string;
 
-    @Column()
+    @Column({ nullable: true })
     assetTypeId: string;
 
-    // @ManyToOne(() => AssetType, (assetType) => assetType.assets, {
-    //     nullable: true,
-    //     onDelete: 'CASCADE',
-    //     onUpdate: 'CASCADE',
-    // })
-    // assetType: AssetType;
+    @ManyToOne(() => AssetType, (assetType) => assetType.assets, {
+        nullable: true,
+        onDelete: 'CASCADE',
+        onUpdate: 'CASCADE',
+    })
+    assetType: AssetType;
 
     @Column({ nullable: true })
     orgId: string;
@@ -126,12 +128,12 @@ export class Asset {
     @Column({ nullable: true })
     capacityUnitId: string;
 
-    // @ManyToOne(() => Unit, (unit) => unit.assets, {
-    //     nullable: true,
-    //     onDelete: 'CASCADE',
-    //     onUpdate: 'CASCADE',
-    // })
-    // capacityUnit: Unit;
+    @ManyToOne(() => Unit, (unit) => unit.assets, {
+        nullable: true,
+        onDelete: 'CASCADE',
+        onUpdate: 'CASCADE',
+    })
+    capacityUnit: Unit;
 
     @Column(() => AuditDateTime)
     auditDateTime: AuditDateTime;

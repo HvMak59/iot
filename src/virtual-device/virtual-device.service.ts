@@ -448,58 +448,58 @@ export class VirtualDeviceService {
 
 
 
-  //   async detachDevice(token: string, updatedBy: string, id: string) {
-  //     const fnName = 'detachDevice()';
-  //     const input = `${fnName} Input : Detach Device from VirtualDeviceId : ${id}`;
+  // async detachDevice(token: string, updatedBy: string, id: string) {
+  //   const fnName = 'detachDevice()';
+  //   const input = `${fnName} Input : Detach Device from VirtualDeviceId : ${id}`;
 
-  //     this.logger.debug(fnName + KEY_SEPARATOR + input);
+  //   this.logger.debug(fnName + KEY_SEPARATOR + input);
 
-  //     const virtualDevice = await this.findOneById(id, Relations.NONE);
+  //   const virtualDevice = await this.findOneById(id, Relations.NONE);
 
-  //     if (virtualDevice == null) {
-  //       this.logger.error(`${fnName} : ${NO_RECORD} : Virtual Device id : ${id} does not exist`);
-  //       throw new Error(`${NO_RECORD} : Virtual Device id : ${id} does not exist`);
-  //     }
-  //     else if (virtualDevice.deviceId == null) {
-  //       this.logger.error(`${fnName} : Virtual Device id : ${id} is not attached to any device`);
-  //       throw new Error(`Virtual Device id : ${id} not attached to any device`);
-  //     }
-  //     else {
-  //       const device = {
-  //         virtualDeviceId: null,
-  //         clientDeviceId: null
-
-  //         // new added 
-  //         // device.IMEI = null;
-  //         // device.validateIMEI = false;
-  //         // device.phoneNumber = null;
-  //       }
-  //       const detachDeviceURL = new URL(
-  //         DETACH_DEVICE_URL,      //  DETACH_DEVICE_URL = `${DEVICE_URL}/detach-virtualDevice`   
-  //         this.baseURL
-  //       );
-  //       detachDeviceURL.searchParams.append('id', virtualDevice.deviceId);
-  //       this.logger.debug(
-  //         `${fnName} : detachDeviceURL : ${detachDeviceURL.href}`
-  //       );
-  //       this.httpService.axiosRef.defaults.headers.common['Authorization'] = getTokenString(token);
-  //       const updateDeviceURLResp = await firstValueFrom(
-  //         this.httpService.patch(
-  //           detachDeviceURL.href,
-  //           device,
-  //         ),
-  //       );
-  //       throwErrIfSrvcRespFailure(updateDeviceURLResp);
-
-  //       this.logger.debug(`${fnName} : Detached Device is : ${JSON.stringify(updateDeviceURLResp.data)}`);
-
-  //       // VirtualDevice updation 
-  //       virtualDevice.deviceId = null;
-  //       virtualDevice.updatedBy = updatedBy;
-
-  //       return await this.update(id, virtualDevice, token);
-  //     }
+  //   if (virtualDevice == null) {
+  //     this.logger.error(`${fnName} : ${NO_RECORD} : Virtual Device id : ${id} does not exist`);
+  //     throw new Error(`${NO_RECORD} : Virtual Device id : ${id} does not exist`);
   //   }
+  //   else if (virtualDevice.deviceId == null) {
+  //     this.logger.error(`${fnName} : Virtual Device id : ${id} is not attached to any device`);
+  //     throw new Error(`Virtual Device id : ${id} not attached to any device`);
+  //   }
+  //   else {
+  //     const device = {
+  //       virtualDeviceId: null,
+  //       clientDeviceId: null
+
+  //       // new added 
+  //       // device.IMEI = null;
+  //       // device.validateIMEI = false;
+  //       // device.phoneNumber = null;
+  //     }
+  //     const detachDeviceURL = new URL(
+  //       DETACH_DEVICE_URL,      //  DETACH_DEVICE_URL = `${DEVICE_URL}/detach-virtualDevice`   
+  //       this.baseURL
+  //     );
+  //     detachDeviceURL.searchParams.append('id', virtualDevice.deviceId);
+  //     this.logger.debug(
+  //       `${fnName} : detachDeviceURL : ${detachDeviceURL.href}`
+  //     );
+  //     this.httpService.axiosRef.defaults.headers.common['Authorization'] = getTokenString(token);
+  //     const updateDeviceURLResp = await firstValueFrom(
+  //       this.httpService.patch(
+  //         detachDeviceURL.href,
+  //         device,
+  //       ),
+  //     );
+  //     throwErrIfSrvcRespFailure(updateDeviceURLResp);
+
+  //     this.logger.debug(`${fnName} : Detached Device is : ${JSON.stringify(updateDeviceURLResp.data)}`);
+
+  //     // VirtualDevice updation 
+  //     virtualDevice.deviceId = null;
+  //     virtualDevice.updatedBy = updatedBy;
+
+  //     return await this.update(id, virtualDevice, token);
+  //   }
+  // }
 
 
   //   // getRelations(relation: Relations) {

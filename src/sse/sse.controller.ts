@@ -10,18 +10,23 @@ export class SseController {
     stream(
         @Query('assetId') assetId: string,
         @Query('virtualDeviceId') virtualDeviceId: string,
-        // @Query('metricsAttributeId') metricsAttributeId: string,
-        // @Query('startTime') startTime?: string,
-        // @Query('endTime') endTime?: string,
     ) {
         console.log('sse controller');
 
         return this.sseService.subscribe(
             assetId,
             virtualDeviceId,
-            // metricsAttributeId,
-            // startTime ? Number(startTime) : undefined,
-            // endTime ? Number(endTime) : undefined,
+        );
+    }
+
+    @Sse('asset-type-stream')
+    assetTypeStream(
+        @Query('csvOrgIDs') csvOrgIDs: string,
+        @Query('assetTypeID') assetTypeID: string,
+    ) {
+        return this.sseService.subscribeAssetType(
+            csvOrgIDs,
+            assetTypeID,
         );
     }
 

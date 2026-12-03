@@ -1,3 +1,4 @@
+import { AuditDateTime } from 'src/audit_attribute/entities/audit_date_time.entity';
 import { Org } from '../../org/entities/org.entity';
 import { User } from '../../user/entities/user.entity';
 import { Column, DeleteDateColumn, Entity, ManyToOne, PrimaryColumn } from 'typeorm';
@@ -17,8 +18,8 @@ export class OrgUser {
   @ManyToOne(() => User, (user) => user.userOrgs)
   user: User;
 
-  // @Column(() => AuditDateTime)
-  // auditDateTime: AuditDateTime;
+  @Column(() => AuditDateTime)
+  auditDateTime: AuditDateTime;
 
   @Column({ default: 'System' })
   createdBy: string;
@@ -29,7 +30,6 @@ export class OrgUser {
   @Column({ nullable: true })
   deletedBy?: string;
 
-  @DeleteDateColumn()
-  deletedAt: number;
-
+  // @DeleteDateColumn()
+  // deletedAt: number;
 }

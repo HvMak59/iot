@@ -26,6 +26,7 @@ import { DeviceTypeMetricsAttribute } from 'src/device-type-metrics-attribute/en
 import { AssetCurrentPerformanceSource } from 'src/asset-current-performance-source/entities/asset-current-performance-source.entity';
 import { AssetTypeCurrentPerformanceSource } from 'src/asset-type-current-performance-source/entities/asset-type-current-performance-source.entity';
 import { DeviceModelRegister } from 'src/device-model-register/entities/device-model-register.entity';
+import { DeviceModelAttribute } from 'src/device-model-attribute/entities/device-model-attribute.entity';
 // import { DeviceModelAttribute } from '../../device-model-attribute/entities/device-model-attribute.entity';
 // import { MetricsAttributeFormula } from '../../metrics-attribute-formula/entities/metrics-attribute-formula.entity';
 // import { MetricsAttributeAggregation } from '../../metrics-attribute-aggregation/entities/metrics-attribute-aggregation.entity';
@@ -133,15 +134,15 @@ export class MetricsAttribute {
   /* @Column({ nullable: true, default: CalcFrequency.instant })
   calcFrequency?: CalcFrequency; */
 
-  // @OneToMany(
-  //   () => DeviceModelAttribute,
-  //   (deviceModelAttribute) => deviceModelAttribute.metricsAttribute,
-  //   {
-  //     nullable: true,
-  //     cascade: true,
-  //   },
-  // )
-  // deviceModelAttributes?: DeviceModelAttribute[];
+  @OneToMany(
+    () => DeviceModelAttribute,
+    (deviceModelAttribute) => deviceModelAttribute.metricsAttribute,
+    {
+      nullable: true,
+      cascade: true,
+    },
+  )
+  deviceModelAttributes?: DeviceModelAttribute[];
 
   @OneToMany(
     () => MetricsAttributeFormula,

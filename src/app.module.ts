@@ -59,6 +59,9 @@ import { join } from 'path';
 // import { SmsModule } from './sms/sms.module';
 import * as tls from 'tls';
 import { DeviceModelRegisterModule } from './device-model-register/device-model-register.module';
+import { AssetTypeModule } from './asset-type/asset-type.module';
+import { DeviceModelAttributeModule } from './device-model-attribute/device-model-attribute.module';
+import { UnitModule } from './unit/unit.module';
 
 @Module({
   imports: [
@@ -194,7 +197,6 @@ import { DeviceModelRegisterModule } from './device-model-register/device-model-
     SseModule,
 
     AssetCurrentPerformanceSourceModule,
-    AssetTypeCurrentPerformanceSourceModule,
 
     CacheMappingModule,
 
@@ -207,7 +209,12 @@ import { DeviceModelRegisterModule } from './device-model-register/device-model-
     TelemetryHeaderModule,
 
 
-    DeviceModelRegisterModule
+    DeviceModelRegisterModule,
+
+    AssetTypeModule,
+    AssetTypeCurrentPerformanceSourceModule,
+    UnitModule,
+    DeviceModelAttributeModule
   ],
   // providers:[
   //   {
@@ -1574,7 +1581,7 @@ export class AppModule { }
 
 // choice number :
 // rhtzkclf
-
+// 
 // couriar rmu to karnatak...detials are in email 
 // check sim card also in rmu
 
@@ -1615,6 +1622,107 @@ export class AppModule { }
 
 // Jeevan paraman Id : 0038179255
 
+// Tracking number : AMD33182992
+// DTDC : B4000415284
+
+
+
+
+// hoisting
+// closure 
+
+
+// blue = + 
+// white = - 
+
+
+// flow = 40527 
+// primary = 40511 = ai6 
+// secondary = 40607 = ai12 
+
+
+// OJAS : 
+// GSSSB/202627/468/196273
+// 56862491
+
+
+// DLC: 3789914364
+
+
+// {"device_type":"lng1","device_name":"burak","device_id":"I202610001","date":"28/11/2026",
+// "time":"17:14:14","time_zone":"Asia/Kolkata","latitude":"0","longitude":"0",
+// "software_ver":"SM-1.03.D20_4G","signal_strength":"3","valid":true ,"data":{"slave_id":"1",
+// "vprzrTemp2":33.000,"vprzrTemp1":0.000,"pmpTmp":0.000,"lngLvl1":9305.910,"lngPrs1":3.734,
+// "prmryPrs":1.762,"dlvryFlwrt":127.000,"ttlDlvry":12352.000,"scndryPrs":426.000,
+// "lngLvl2":10560.000,"lngPrs2":0.000,"stts":8192,"dtctr":0}}
+
+// {"device_type":"flwmtr","device_name":"burak","device_id":"I202610001","date":"28/11/2026",
+// "time":"17:14:14","time_zone":"Asia/Kolkata","latitude":"0","longitude":"0",
+// "software_ver":"SM-1.03.D20_4G","signal_strength":"3","valid":false,"data":{"slave_id":"2",
+// "temp":0,"snsrV":0,"vlcty":0,"dlvryFlwrt":0,"ttlHndrd":0,"ttlRmndr":0,"al":0,"unit":0,
+// "testBits":0}}
+
+
+
+// throw new BadRequestException("Invalid input");
+// throw new UnauthorizedException("Login required");
+// throw new ForbiddenException("Access denied");
+// throw new NotFoundException("User not found");
+// throw new ConflictException("User already exists");
+// throw new InternalServerErrorException("Something went wrong");
+
+// BadRequestException	400
+// UnauthorizedException	401
+// ForbiddenException	403
+// NotFoundException	404
+// ConflictException	409
+// InternalServerErrorException	500
+
+
+// Primary key	
+// Foreign key	
+// Index	
+// Unique constraint	
+// Joins	
+// Transactions	
+// Normalization	
+// N+1 query problem	
+// Pagination	
+// Query optimization	
+// Isolation levels	
+// Deadlocks	
+// Connection pooling	
+// SQL vs NoSQL	
+
+
+// How does MQTT data reach your backend?
+// How do you process telemetry?
+// What is the difference between current telemetry and historical telemetry?
+// How do you handle duplicate messages?
+// How do you handle invalid telemetry?
+// How do you design the database for telemetry?
+// How do you optimize PostgreSQL queries?
+// Why did you use NestJS?
+// How does TypeORM work?
+// How do you debug production issues?
+// How do you handle errors in asynchronous operations?
+// How do you prevent multiple users from receiving incorrect real-time data?
+// How do you handle concurrent updates?
+// How would you scale your application if device count increases substantially?
+
+
+// line 987 to 1021 comment 
+
+
+// BEGIN;
+
+// ALTER TABLE public.device_model_attribute
+//   ALTER COLUMN id TYPE uuid USING uuid_generate_v4();
+
+// ALTER TABLE public.device_model_attribute
+//   ALTER COLUMN id SET DEFAULT uuid_generate_v4();
+
+// COMMIT;
 
 
 

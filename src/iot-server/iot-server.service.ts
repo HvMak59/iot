@@ -22,7 +22,7 @@ import { InputAlert2Dto } from 'src/alert/dto/input-alert2.dto';
 import { Alert } from 'src/alert/entities/alert.entity';
 import { FindDeviceModelAlertByMultipleIDs } from 'src/device-model-alert/dto/find-device-model-alert-byMultipleIDs.dto';
 import { CreatedAndClosedAlerts, DEVICE_MODEL_WITH_ALERTS_URL, KEY_SEPARATOR, PUBLISH_INTERVAL_IN_SECONDS, SEPARATOR } from 'src/app_config/constants';
-import { convertInputToDate, endOfDate, getMetricDTO, getTelemetryPayloadKey, getTokenString, getTPLV3DTO, getTryCatchErrorStr, startOfDate, throwErrIfNoData } from 'src/utils/others';
+import { convertInputToDate, endOfDate, getAssetID, getMetricDTO, getTelemetryPayloadKey, getTokenString, getTPLV3DTO, getTryCatchErrorStr, maximumDate, startOfDate, throwErrIfNoData } from 'src/utils/others';
 import { DeviceModel } from 'src/device-model/entities/device-model.entity';
 import { AlertMaster } from 'src/alert-master/entities/alert-master.entity';
 import { CurrentOpenAlert } from 'src/current-open-alert/entities/current-open-alert.entity';
@@ -69,6 +69,13 @@ import { FindTelemetryPayloadDto } from 'src/telemetry-payload/dto/find-telemetr
 import { CacheMappingService } from 'src/cache-maps/cache-maps.service';
 import { TelemetryPayload2Dto } from './dto/telemetry-payload2-dto.dto';
 import { TelemetryPayloadsRepo } from 'src/telemetry-payload/entities/telemetry-payload-repo.entity';
+import { AssetTypeCurrentPerformance } from './dto/asset-type-current-performance.dto';
+import { AssetCurrentPerformanceSourceRepo } from 'src/asset-current-performance-source/entities/asset-current-performance-source-repo.entity';
+import { Asset } from 'src/asset/entities/asset.entity';
+import { Org } from 'src/org/entities/org.entity';
+import { CapacityDto } from './dto/capacity.dto';
+import { FindAssetTypeCurrentPerformanceSourceByMultipleIDsDto } from 'src/asset-type-current-performance-source/dto/find-asset-type-current-performance-source-by-multipleIDs.dto';
+import { AssetTypeCurrentPerformanceSourceService } from 'src/asset-type-current-performance-source/asset-type-current-performance-source.service';
 // import { CurrentOpenAlertService } from 'current-open-alert/current-open-alert.service';
 
 // import { TelemetryPayloadsRepo } from 'src/telemetry-payload/entities/telemetry-payload_repo.entity';
@@ -97,7 +104,7 @@ export class IotServerService {
     private readonly httpService: HttpService,
     private readonly orgService: OrgService,
     private readonly currentTelemetryPayloadService: CurrentTelemetryPayloadService,
-    // private readonly assetTypeCurrentPerformanceSourceService: AssetTypeCurrentPerformanceSourceService,
+    private readonly assetTypeCurrentPerformanceSourceService: AssetTypeCurrentPerformanceSourceService,
     // private readonly assetService: AssetService,
     private readonly currentOpenAlertService: CurrentOpenAlertService,
     // private readonly assetCurrentPerformanceSourceService: AssetCurrentPerformanceSourceService,
@@ -3678,8 +3685,337 @@ export class IotServerService {
 
 
 
+  async getAssetTypeCurrentPerformanceTelemetry(
+    csvOrgIDs: string,
+    assetTypeID: string,
+  ) {
+    const fnName = this.getAssetTypeCurrentPerformanceTelemetry.name;
+    const msgTemplate =
+      this.serviceName + ' getAssetTypeCurrentPerformanceTelemetry() : ';
+    const event = 'csvOrgIDs : ' + csvOrgIDs + ' assetType : ' + assetTypeID;
+    this.logger.debug(`${msgTemplate} : Inputs : ${event}`);
+
+    try {
+      let capacityDto: CapacityDto | undefined;
+      const withAssets = true;
+      const rcvdOrgs = await this.getDescendentsOrgs(csvOrgIDs, withAssets);
+      throwErrIfNoData(rcvdOrgs, `No descedent orgs for ${csvOrgIDs}`);
+      /* throwErrIfSrvcRespFailure(descedentOrgsWithAssetsResp);
+      throwErrIfNoRespData(descedentOrgsWithAssetsResp, 'No orgs'); */
+      //const rcvdOrgs = rcvdOrgs.data as Org[];
+      let totalCapacity = 0;
+      let capacityUnit;
+      //Get csvAssetIDs in org class
+      const uniqueAssets = this.extractUniqueAssetsFromOrgs(rcvdOrgs);
+      const assetIDsFilteredByGivenAssetType = new Array<string>();
+
+      const assetsFilteredByGivenAssetType = uniqueAssets.filter(
+        (asset) => assetTypeID == asset.assetTypeId,
+      );
+      if (_.isNil(assetsFilteredByGivenAssetType)) {
+        const errMsg = `${event} : No assets for ${assetTypeID}`;
+        throw new Error(errMsg);
+      } else {
+        for (const asset of assetsFilteredByGivenAssetType) {
+          if (asset.capacityMeasure) {
+            totalCapacity += asset.capacityMeasure;
+          }
+          assetIDsFilteredByGivenAssetType.push(asset.id);
+        }
+        capacityUnit = assetsFilteredByGivenAssetType[0].capacityUnitId;
+        this.logger.debug(
+          `Asset IDs filtered by asset type : ${assetIDsFilteredByGivenAssetType.toString()}`,
+        );
+
+        const filteredAssetIDs = assetIDsFilteredByGivenAssetType.join(',');
+        let assetTypeCurrPerfSrcsSearchCriteria: FindAssetTypeCurrentPerformanceSourceByMultipleIDsDto =
+        {
+          assetTypeId: assetTypeID,
+          csvAssetIDs: filteredAssetIDs,
+          displayOnlyForAssetType: true,
+        };
+        const assetTypeCurrPerfSrcs =
+          await this.getAssetTypeCurrPerfSrcsBySelectedAssetIDs(
+            assetTypeCurrPerfSrcsSearchCriteria,
+          );
+
+        if (assetTypeCurrPerfSrcs.length == 0) {
+          this.logger.debug(
+            `${msgTemplate} : ${event} : No asset type current performance for asset type : ${assetTypeID}`,
+          );
+          //  
+          return {};
+        }
+
+        const findCTPLDTOs: FindCurrentTelemetryDto[] = [];
+        for (const assetTypeCurrPerfSrc of assetTypeCurrPerfSrcs) {
+          const assetCurrPerfSrcs =
+            assetTypeCurrPerfSrc.assetCurrentPerformanceSources as AssetCurrentPerformanceSource[];
+          if (assetCurrPerfSrcs.length > 0) {
+            const aCPSRepo = new AssetCurrentPerformanceSourceRepo(
+              assetCurrPerfSrcs,
+            );
+            findCTPLDTOs.push(...aCPSRepo.getFindCTPLDTOs());
+          } else {
+            this.logger.debug(
+              `${msgTemplate} : ${event} : No asset curr perf srcs for asset type ${assetTypeCurrPerfSrc.assetTypeId}`,
+            );
+          }
+        }
+        /* const assetIDs = Array.from(assetIDSet).toString();
+        const virtualDeviceIDs =
+          virtualDeviceIDSet.size > 0
+            ? Array.from(virtualDeviceIDSet).toString()
+            : null;
+        const attributes = Array.from(attributeSet).toString();
+
+        //this.logger.debug(`AssetIDs : ${assetIDs}`);
+        this.logger.debug(`virtual device ids : ${virtualDeviceIDs}`);
+        this.logger.debug(`attributes : ${attributes}`); */
+
+        /*  let currTelemetryPayloadsForMultipleAssetsURL = new URL(
+          CURR_TELEMETRY_PAYLOAD_BY_MULTIPLE_IDs_URL,
+          this.baseURL,
+        ); */
+        /* const currTelemetrySearchObject: FindCurrentTelemetryPayloadsByMultipleIDs =
+          {
+            csvAssetIDs: assetIDs,
+            //csvVirtualDeviceIDs: virtualDeviceIDs,
+            csvMetricsAttributeIDs: attributes,
+          };
+        virtualDeviceIDs == null
+          ? null
+          : (currTelemetrySearchObject.csvVirtualDeviceIDs = virtualDeviceIDs); */
+
+        /* const currentTelemetryPayloads =
+          await this.getCurrentTelemetryPayloadsByMultipleIDs(
+            currTelemetrySearchObject,
+          ); */
+        const currentTelemetryPayloads =
+          await this.currentTelemetryPayloadService.findByMultipleConditions(
+            findCTPLDTOs,
+          );
+        // 
+        /* currTelemetryPayloadsForMultipleAssetsURL = getSearchParamsforURL(
+          currTelemetryPayloadsForMultipleAssetsURL,
+          JSON.stringify(currTelemetrySearchObject),
+        );
+        this.logger.debug(
+          `${msgTemplate} : ${event} : ${decodeURI(
+            currTelemetryPayloadsForMultipleAssetsURL.href,
+          )}`,
+        );
+        const currTelemetryPayloadsForMultipleAssetsResp = await firstValueFrom(
+          this.httpService.get<CurrentTelemetryPayload[]>(
+            currTelemetryPayloadsForMultipleAssetsURL.toString(),
+          ),
+        );
+        throwErrIfSrvcRespFailure(currTelemetryPayloadsForMultipleAssetsResp);
+        const currTelemetryPayloads =
+          currTelemetryPayloadsForMultipleAssetsResp.data as CurrentTelemetryPayload[]; */
+        //const currTelemetryPayloadObjs: CurrentTelemetryPayload[] = [];
+        const currTelemetryPyldDTOs: CurrentTelemetryPayloadDTO[] = [];
+        if (currentTelemetryPayloads.length > 0) {
+          const currTelemetryMap: Map<string, CurrentTelemetryPayload> =
+            new Map();
+          this.logger.debug(
+            `No of curr Telemetries fetched : ${currentTelemetryPayloads.length}`,
+          );
+          for (
+            let index = 0;
+            index < currentTelemetryPayloads.length;
+            index++
+          ) {
+            const currTelemetryPyldObj = new CurrentTelemetryPayload(
+              currentTelemetryPayloads[index],
+            );
+            currTelemetryMap.set(
+              currTelemetryPyldObj.getKey(),
+              currTelemetryPyldObj,
+            );
+          }
+          for (const assetTypeCurrPerfSrc of assetTypeCurrPerfSrcs) {
+            let utilizedCapacity = 0;
+            let updateTime;
+            const assetCurrPerfSrcs =
+              assetTypeCurrPerfSrc.assetCurrentPerformanceSources;
+            if (assetCurrPerfSrcs.length > 0) {
+              let aggregatedValue = 0;
+              let counter = 0;
+              let maxTxnCaptureTime = new Date(0);
+              let maxTxnCapturePeriod = new Date(0);
+              let frequency = MetricsFrequency.INSTANT; //Default value is provided. Overide is below;
+              const metricsAttributeId =
+                assetCurrPerfSrcs[0].metricsAttributeId ??
+                assetTypeCurrPerfSrc.metricsAttributeId;
+              for (const assetCurrPerfSrc of assetCurrPerfSrcs) {
+                const assetCurrPerfSrcObj = new AssetCurrentPerformanceSource(
+                  assetCurrPerfSrc,
+                );
+                const key = assetCurrPerfSrcObj.getKey();
+                const currTelemetryPyld = currTelemetryMap.get(key);
+                if (currTelemetryPyld) {
+                  frequency = currTelemetryPyld.metric.frequency;
+                  const incomingValue = currTelemetryPyld.metric.measure;
+                  let sumOfAllValues = 0;
+                  if (currTelemetryPyld.metric.txnCaptureTime) {
+                    maxTxnCaptureTime = maximumDate(
+                      maxTxnCaptureTime,
+                      currTelemetryPyld.metric.txnCaptureTime,
+                    );
+                  }
+                  if (currTelemetryPyld.metric.txnCapturePeriod) {
+                    maxTxnCapturePeriod = maximumDate(
+                      maxTxnCapturePeriod,
+                      currTelemetryPyld.metric.txnCapturePeriod,
+                    );
+                  }
+                  /* maximumDate(
+                    txnCaptureTimeInEpoch,
+                    currTelemetryPyld.metric.txnCaptureTime,
+                  ) */ switch (assetTypeCurrPerfSrc.aggregation) {
+                    case 'sum':
+                      counter++;
+                      aggregatedValue =
+                        aggregatedValue + parseFloat(incomingValue);
+                      break;
+                    case 'max':
+                      counter++;
+                      aggregatedValue < parseFloat(incomingValue)
+                        ? (aggregatedValue = parseFloat(
+                          currTelemetryPyld?.metric.measure,
+                        ))
+                        : null;
+                      break;
+                    case 'avg':
+                      counter++;
+                      sumOfAllValues =
+                        sumOfAllValues + parseFloat(incomingValue);
+                      aggregatedValue = sumOfAllValues / counter;
+                      break;
+                    default:
+                      this.logger.error(
+                        `${msgTemplate} : ${event} : Invalid aggregation : ${assetTypeCurrPerfSrc.aggregation}`,
+                      );
+                      break;
+                  }
+                } else {
+                  this.logger.error(
+                    `${msgTemplate} ${event}: Measure not available for ${key}`,
+                  );
+                }
+              }
+              this.logger.debug(
+                `Input to telemetryMeasure : ${assetTypeCurrPerfSrc.label}`,
+              );
+              if (counter > 0) {
+                try {
+                  const metric: Partial<Metric> = {
+                    //metricsAttributeId: assetCurrPerfSrcs[0].metricsAttributeId,
+                    measure: aggregatedValue.toString(),
+                    // txnCaptureTime: maxTxnCaptureTime.valueOf(), uncomment 
+                    //unit: assetTypeCurrPerfSrc.unitId,
+                    //txnCaptureTimeInEpoch: txnCaptureTimeInEpoch.valueOf(),
+                    // txnCapturePeriod: maxTxnCapturePeriod.valueOf(),  uncomment
+                    //txnCapturePeriodInEpoch: txnCapturePeriod.valueOf(),
+                  };
+                  this.logger.debug(`Metric : ${metricsAttributeId}`);
+                  if (metricsAttributeId) {
+                    const telemetryDisplayProperty: TelemetryDisplayProperty = {
+                      metricsAttributeId: metricsAttributeId,
+                      frequency: frequency,
+                      unit: assetTypeCurrPerfSrc.unitId,
+                      displayName: assetTypeCurrPerfSrc.label, //metricsAttributeId,
+                      //displayName: metric.metricsAttributeId,
+                      displayPriority: assetTypeCurrPerfSrc.displayPriority,
+                      displayOrder: assetTypeCurrPerfSrc.displayOrder,
+                    };
+                    const currTelemetryPyldDTO = new CurrentTelemetryPayloadDTO(
+                      metric,
+                      telemetryDisplayProperty,
+                    );
+                    currTelemetryPyldDTOs.push(currTelemetryPyldDTO);
+                    if (assetTypeCurrPerfSrc.isCapacity) {
+                      utilizedCapacity = aggregatedValue;
+                      updateTime = maxTxnCaptureTime.valueOf();
+                      capacityDto = {
+                        utilized: utilizedCapacity,
+                        total: totalCapacity,
+                        unit: capacityUnit,
+                        updateTime: updateTime?.valueOf(),
+                      };
+                    }
+                  } else {
+                    throw new Error(
+                      `Metrics Attribute ID is null for asset (type) current performance source : ${JSON.stringify(
+                        assetTypeCurrPerfSrc,
+                      )}`,
+                    );
+                  }
+                } catch (error) {
+                  this.logger.error(
+                    `${msgTemplate} : ${event} : Error in creating telemetry payload DTO : ${getTryCatchErrorStr(
+                      error,
+                    )}`,
+                  );
+                }
+              } else {
+                this.logger.debug(
+                  `${msgTemplate} : ${event} : No asset curr perf src/curr telemetry records for asset type curr perf src : ${assetTypeCurrPerfSrc.id}`,
+                );
+              }
+            } else {
+              capacityDto = {
+                utilized: 0,
+                total: totalCapacity,
+                unit: capacityUnit,
+                updateTime: new Date().valueOf(),
+              };
+            }
+          }
+        } else {
+          capacityDto = {
+            utilized: 0,
+            total: totalCapacity,
+            unit: capacityUnit,
+            updateTime: new Date().valueOf(),
+          };
+        }
+        const assetTypeCurrentPerformance: AssetTypeCurrentPerformance = {
+          capacity: capacityDto,
+          currentTelemetryPayloads: currTelemetryPyldDTOs,
+        };
+        this.logger.debug(
+          `${fnName} : Asset type current performance : ${JSON.stringify(
+            assetTypeCurrentPerformance,
+          )}`,
+        );
+        return assetTypeCurrentPerformance;
+      }
+    } catch (error) {
+      const srvcErr = `${event} : In try-catch : ${error}`;
+      this.logger.error(`${msgTemplate} : ${srvcErr}`);
+      throw new HttpException(srvcErr, HttpStatus.INTERNAL_SERVER_ERROR);
+    }
+  }
+
+
+  private async getAssetTypeCurrPerfSrcsBySelectedAssetIDs(
+    searchCriteria: FindAssetTypeCurrentPerformanceSourceByMultipleIDsDto,
+  ) {
+    return await this.assetTypeCurrentPerformanceSourceService.findByMultipleIDs(
+      searchCriteria,
+    );
+  }
+
+
+  private extractUniqueAssetsFromOrgs(orgs: Org[]) {
+    let assets = new Array<Asset>();
+    orgs.map((org) => {
+      assets = assets.concat(org.assets);
+    });
+    return _.uniqBy(assets, getAssetID);
+  }
+
+
 }
-
-
-
-

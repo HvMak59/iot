@@ -22,6 +22,8 @@ import { AlertMasterIdentifier } from 'src/alert-master-identifier/entities/aler
 import { MetricsAttributeAdaptor } from 'src/metrics-attribute-adaptor/entities/metrics-attribute-adaptor.entity';
 import { DeviceModelMetricsAttributeFormula } from 'src/device-model-metrics-attribute-formula/entities/device-model-metrics-attribute-formula.entity';
 import { DeviceModelRegister } from 'src/device-model-register/entities/device-model-register.entity';
+import { DeviceModelAttribute } from 'src/device-model-attribute/entities/device-model-attribute.entity';
+import { Unit } from 'src/unit/entities/unit.entity';
 // import { DeviceModelState } from '../../device-model-state/entities/device-model-state.entity';
 // import { DeviceModelAttribute } from '../../device-model-attribute/entities/device-model-attribute.entity';
 // import { DeviceModelMetricsAttributeFormula } from '../../device-model-metrics-attribute-formula/entities/device-model-metrics-attribute-formula.entity';
@@ -148,12 +150,12 @@ export class DeviceModel {
   @Column({ nullable: true })
   capacityUnitId?: string;
 
-  // @ManyToOne(() => Unit, (unit) => unit.assets, {
-  //   nullable: true,
-  //   onDelete: 'CASCADE',
-  //   onUpdate: 'CASCADE',
-  // })
-  // capacityUnit?: Unit;
+  @ManyToOne(() => Unit, (unit) => unit.assets, {
+    nullable: true,
+    onDelete: 'CASCADE',
+    onUpdate: 'CASCADE',
+  })
+  capacityUnit?: Unit;
 
   @OneToMany(
     () => DeviceModelAlert,
@@ -207,15 +209,15 @@ export class DeviceModel {
   // )
   // deviceModelStates?: DeviceModelState[];
 
-  // @OneToMany(
-  //   () => DeviceModelAttribute,
-  //   (deviceModelAttribute) => deviceModelAttribute.deviceModel,
-  //   {
-  //     nullable: true,
-  //     cascade: true,
-  //   },
-  // )
-  // deviceModelAttributes?: DeviceModelAttribute[];
+  @OneToMany(
+    () => DeviceModelAttribute,
+    (deviceModelAttribute) => deviceModelAttribute.deviceModel,
+    {
+      nullable: true,
+      cascade: true,
+    },
+  )
+  deviceModelAttributes?: DeviceModelAttribute[];
 
   @Column({ nullable: true })
   searchTerm: string;

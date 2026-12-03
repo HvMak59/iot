@@ -198,10 +198,11 @@
 
 
 
-import { Injectable, MessageEvent } from '@nestjs/common';
+import { BadRequestException, Injectable, MessageEvent } from '@nestjs/common';
 import { OnEvent } from '@nestjs/event-emitter';
+import { Cron } from '@nestjs/schedule';
 import _ from 'lodash';
-import { Subject, Observable, ReplaySubject } from 'rxjs';
+import { Subject, Observable, ReplaySubject, defer } from 'rxjs';
 import { finalize, startWith } from 'rxjs/operators';
 import { KEY_SEPARATOR } from 'src/app_config/constants';
 import { winstonServerLogger } from 'src/app_config/serverWinston.config';
@@ -213,9 +214,19 @@ import { CurrentTelemetryPayload } from 'src/current-telemetry-payload/entities/
 import { DeviceTypeMetricsAttributeService } from 'src/device-type-metrics-attribute/device-type-metrics-attribute.service';
 import { DeviceTypeMetricsAttribute } from 'src/device-type-metrics-attribute/entities/device-type-metrics-attribute.entity';
 import { TelemetryDevice } from 'src/iot-server/dto/telemetry-device.dto';
+import { IotServerService } from 'src/iot-server/iot-server.service';
 import { FindTelemetryPayloadForAPeriod } from 'src/telemetry-payload/dto/find-telemetry-payload-for-a-period.dto';
 import { TelemetryPayloadService } from 'src/telemetry-payload/telemetry-payload.service';
-import { getMetricDTO, getTPLV3DTO } from 'src/utils/others';
+import { getMetricDTO, getTPLV3DTO, getTryCatchErrorStr } from 'src/utils/others';
+
+interface AssetTypeSseSubscription {
+    key: string;
+    csvOrgIDs: string;
+    assetTypeID: string;
+    stream: ReplaySubject<MessageEvent>;
+    subscriberCount: number;
+    refreshPromise?: Promise<void>;
+}
 
 @Injectable()
 export class SseService {
@@ -224,6 +235,17 @@ export class SseService {
     // private readonly streams = new Map<string, Subject<MessageEvent>>();
     private streams = new Map<string, ReplaySubject<MessageEvent>>();
     private rtuStreams = new Map<string, ReplaySubject<MessageEvent>>();
+    // private assetTypeStreams = new Map<string, ReplaySubject<MessageEvent>>();
+    // private readonly assetTypeStreams = new Map<string, AssetTypeSseSubscription>();
+
+    private assetTypeStreams = new Map<string, ReplaySubject<MessageEvent>>();
+    private assetTypeStreamSubscriptions = new Map<
+        string,
+        {
+            csvOrgIDs: string;
+            assetTypeID: string;
+        }
+    >();
 
     constructor(
         private readonly telemetryPayloadService: TelemetryPayloadService,
@@ -231,6 +253,7 @@ export class SseService {
         private readonly aCPSService: AssetCurrentPerformanceSourceService,
         private readonly currentTelemetryPayloadService: CurrentTelemetryPayloadService,
         private readonly deviceTypeMetricsAttributeService: DeviceTypeMetricsAttributeService,
+        private readonly iotServerService: IotServerService,
     ) { }
 
     private sirDelivered = 4;
@@ -310,6 +333,116 @@ export class SseService {
         );
     }
 
+
+
+    private buildAssetTypeKey(csvOrgIDs: string, assetTypeID: string) {
+        return `${csvOrgIDs}:${assetTypeID}`;
+    }
+
+    async subscribeAssetType(
+        csvOrgIDs: string,
+        assetTypeID: string,
+    ): Promise<Observable<MessageEvent>> {
+
+        const trimmedOrgIDs = csvOrgIDs
+            .split(',')
+            .map(id => id.trim())
+            .filter(Boolean)
+            .sort()
+            .join(',');
+
+        const trimmedAssetTypeID = assetTypeID.trim();
+
+        if (!trimmedOrgIDs || !trimmedAssetTypeID) {
+            throw new Error(
+                'Organization IDs and Asset Type ID are required',
+            );
+        }
+
+        // 
+        // const key = this.buildAssetTypeKey(
+        //     trimmedOrgIDs,
+        //     trimmedAssetTypeID,
+        // );
+
+        const key = `${trimmedOrgIDs}:${trimmedAssetTypeID}`;
+
+        let stream = this.assetTypeStreams.get(key);
+
+        if (!stream) {
+            stream = new ReplaySubject<MessageEvent>(1);
+
+            this.assetTypeStreams.set(key, stream);
+
+            await this.handleAssetTypeTelemetry(
+                trimmedOrgIDs,
+                trimmedAssetTypeID,
+            );
+        }
+
+        this.logger.debug(`Asset Type client subscribed: ${key}`);
+
+        return stream.pipe(
+            finalize(() => {
+                this.logger.debug(
+                    `Asset Type client disconnected: ${key}`,
+                );
+
+                if (!stream!.observed) {
+                    this.assetTypeStreams.delete(key);
+
+                    this.logger.debug(
+                        `Removed Asset Type stream: ${key}`,
+                    );
+                }
+            }),
+        );
+    }
+
+    // 
+    private async handleAssetTypeTelemetry(
+        csvOrgIDs: string,
+        assetTypeID: string,
+    ) {
+        const fnName = this.handleAssetTypeTelemetry.name;
+
+        const key = this.buildAssetTypeKey(
+            csvOrgIDs,
+            assetTypeID,
+        );
+
+        const stream = this.assetTypeStreams.get(key);
+
+        if (!stream) {
+            this.logger.debug(
+                `${fnName} : No Asset Type stream found for ${key}`,
+            );
+            return;
+        }
+        // 
+
+        try {
+            const assetTypeCurrentPerformance =
+                await this.iotServerService.getAssetTypeCurrentPerformanceTelemetry(
+                    csvOrgIDs,
+                    assetTypeID,
+                );
+
+            const message: MessageEvent = {
+                data: assetTypeCurrentPerformance,
+            };
+
+            stream.next(message);
+
+            this.logger.debug(
+                `${fnName} : Published Asset Type telemetry for ${key}`,
+            );
+        } catch (error) {
+            this.logger.error(
+                `${fnName} : Error publishing Asset Type telemetry for ${key} : ${getTryCatchErrorStr(error)}`,
+            );
+        }
+    }
 
     subscribeRtu(msgId: string): Observable<MessageEvent> {
 
@@ -697,6 +830,39 @@ export class SseService {
         }
     }
 
+
+    // @Cron('*/5 * * * *')
+    async handleAssetTypeTelemetryCron() {
+        const fnName = this.handleAssetTypeTelemetryCron.name;
+
+        const activeStreams = Array.from(
+            this.assetTypeStreams.keys(),
+        );
+
+        if (_.isEmpty(activeStreams)) {
+            this.logger.debug(
+                `${fnName} : No active Asset Type SSE streams`,
+            );
+            return;
+        }
+
+        this.logger.debug(
+            `${fnName} : Processing ${activeStreams.length} Asset Type streams`,
+        );
+
+        for (const key of activeStreams) {
+            const streamData = this.assetTypeStreamSubscriptions.get(key);
+
+            if (!streamData || !this.assetTypeStreams.has(key)) {
+                continue;
+            }
+
+            await this.handleAssetTypeTelemetry(
+                streamData.csvOrgIDs,
+                streamData.assetTypeID,
+            );
+        }
+    }
 
 
     private wokring = 4;

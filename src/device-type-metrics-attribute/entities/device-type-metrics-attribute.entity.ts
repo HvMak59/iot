@@ -12,6 +12,7 @@ import {
 } from 'typeorm';
 import { MetricsAttributeAdaptor } from '../../metrics-attribute-adaptor/entities/metrics-attribute-adaptor.entity';
 import { KEY_SEPARATOR } from 'src/app_config/constants';
+import { Unit } from 'src/unit/entities/unit.entity';
 // import { Unit } from 'src/unit/entities/unit.entity';
 // import { KEY_SEPARATOR } from '../../../app_config/constants';
 
@@ -67,12 +68,12 @@ export class DeviceTypeMetricsAttribute {
   )
   metricsAttributeAdaptors?: MetricsAttributeAdaptor[];
 
-  // @ManyToOne(() => Unit, (unit) => unit.deviceTypeMetricsAttributes, {
-  //   nullable: true,
-  //   onUpdate: 'CASCADE',
-  //   onDelete: 'CASCADE',
-  // })
-  // unit?: Unit;
+  @ManyToOne(() => Unit, (unit) => unit.deviceTypeMetricsAttributes, {
+    nullable: true,
+    onUpdate: 'CASCADE',
+    onDelete: 'CASCADE',
+  })
+  unit?: Unit;
 
   @Column({ nullable: true })
   unitId?: string;
