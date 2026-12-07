@@ -219,13 +219,20 @@ import { FindTelemetryPayloadForAPeriod } from 'src/telemetry-payload/dto/find-t
 import { TelemetryPayloadService } from 'src/telemetry-payload/telemetry-payload.service';
 import { getMetricDTO, getTPLV3DTO, getTryCatchErrorStr } from 'src/utils/others';
 
+// interface AssetTypeSseSubscription {
+//     key: string;
+//     csvOrgIDs: string;
+//     assetTypeID: string;
+//     stream: ReplaySubject<MessageEvent>;
+//     subscriberCount: number;
+//     refreshPromise?: Promise<void>;
+// }
+
+
 interface AssetTypeSseSubscription {
-    key: string;
     csvOrgIDs: string;
     assetTypeID: string;
     stream: ReplaySubject<MessageEvent>;
-    subscriberCount: number;
-    refreshPromise?: Promise<void>;
 }
 
 @Injectable()
@@ -238,14 +245,17 @@ export class SseService {
     // private assetTypeStreams = new Map<string, ReplaySubject<MessageEvent>>();
     // private readonly assetTypeStreams = new Map<string, AssetTypeSseSubscription>();
 
-    private assetTypeStreams = new Map<string, ReplaySubject<MessageEvent>>();
-    private assetTypeStreamSubscriptions = new Map<
-        string,
-        {
-            csvOrgIDs: string;
-            assetTypeID: string;
-        }
-    >();
+    // private assetTypeStreams = new Map<string, ReplaySubject<MessageEvent>>();
+    // private assetTypeStreamSubscriptions = new Map<
+    //     string,
+    //     {
+    //         csvOrgIDs: string;
+    //         assetTypeID: string;
+    //     }
+    // >();
+
+
+    private assetTypeStreams = new Map<string, AssetTypeSseSubscription>();
 
     constructor(
         private readonly telemetryPayloadService: TelemetryPayloadService,
@@ -334,115 +344,104 @@ export class SseService {
     }
 
 
+    // async subscribeAssetType(
+    //     csvOrgIDs: string,
+    //     assetTypeID: string,
+    // ): Promise<Observable<MessageEvent>> {
 
-    private buildAssetTypeKey(csvOrgIDs: string, assetTypeID: string) {
-        return `${csvOrgIDs}:${assetTypeID}`;
-    }
+    //     const trimmedOrgIDs = csvOrgIDs
+    //         .split(',')
+    //         .map(id => id.trim())
+    //         .filter(Boolean)
+    //         .sort()
+    //         .join(',');
 
-    async subscribeAssetType(
-        csvOrgIDs: string,
-        assetTypeID: string,
-    ): Promise<Observable<MessageEvent>> {
+    //     const trimmedAssetTypeID = assetTypeID.trim();
 
-        const trimmedOrgIDs = csvOrgIDs
-            .split(',')
-            .map(id => id.trim())
-            .filter(Boolean)
-            .sort()
-            .join(',');
+    //     if (!trimmedOrgIDs || !trimmedAssetTypeID) {
+    //         throw new Error(
+    //             'Organization IDs and Asset Type ID are required',
+    //         );
+    //     }
 
-        const trimmedAssetTypeID = assetTypeID.trim();
+    //     const key = `${trimmedOrgIDs}:${trimmedAssetTypeID}`;
 
-        if (!trimmedOrgIDs || !trimmedAssetTypeID) {
-            throw new Error(
-                'Organization IDs and Asset Type ID are required',
-            );
-        }
+    //     let stream = this.assetTypeStreams.get(key);
 
-        // 
-        // const key = this.buildAssetTypeKey(
-        //     trimmedOrgIDs,
-        //     trimmedAssetTypeID,
-        // );
+    //     console.log("key", key);
+    //     if (!stream) {
+    //         stream = new ReplaySubject<MessageEvent>(1);
 
-        const key = `${trimmedOrgIDs}:${trimmedAssetTypeID}`;
+    //         this.assetTypeStreams.set(key, stream);
 
-        let stream = this.assetTypeStreams.get(key);
+    //         await this.handleAssetTypeTelemetry(
+    //             trimmedOrgIDs,
+    //             trimmedAssetTypeID,
+    //         );
+    //     }
 
-        if (!stream) {
-            stream = new ReplaySubject<MessageEvent>(1);
+    //     this.logger.debug(`Asset Type client subscribed: ${key}`);
 
-            this.assetTypeStreams.set(key, stream);
+    //     return stream.pipe(
+    //         finalize(() => {
+    //             this.logger.debug(
+    //                 `Asset Type client disconnected: ${key}`,
+    //             );
 
-            await this.handleAssetTypeTelemetry(
-                trimmedOrgIDs,
-                trimmedAssetTypeID,
-            );
-        }
+    //             if (!stream!.observed) {
+    //                 this.assetTypeStreams.delete(key);
 
-        this.logger.debug(`Asset Type client subscribed: ${key}`);
+    //                 this.logger.debug(
+    //                     `Removed Asset Type stream: ${key}`,
+    //                 );
+    //             }
+    //         }),
+    //     );
+    // }
 
-        return stream.pipe(
-            finalize(() => {
-                this.logger.debug(
-                    `Asset Type client disconnected: ${key}`,
-                );
 
-                if (!stream!.observed) {
-                    this.assetTypeStreams.delete(key);
 
-                    this.logger.debug(
-                        `Removed Asset Type stream: ${key}`,
-                    );
-                }
-            }),
-        );
-    }
+    // private async handleAssetTypeTelemetry(
+    //     csvOrgIDs: string,
+    //     assetTypeID: string,
+    // ) {
+    //     const fnName = this.handleAssetTypeTelemetry.name;
 
-    // 
-    private async handleAssetTypeTelemetry(
-        csvOrgIDs: string,
-        assetTypeID: string,
-    ) {
-        const fnName = this.handleAssetTypeTelemetry.name;
+    //     const key = this.buildAssetTypeKey(
+    //         csvOrgIDs,
+    //         assetTypeID,
+    //     );
 
-        const key = this.buildAssetTypeKey(
-            csvOrgIDs,
-            assetTypeID,
-        );
+    //     const stream = this.assetTypeStreams.get(key);
 
-        const stream = this.assetTypeStreams.get(key);
+    //     if (!stream) {
+    //         this.logger.debug(
+    //             `${fnName} : No Asset Type stream found for ${key}`,
+    //         );
+    //         return;
+    //     }
 
-        if (!stream) {
-            this.logger.debug(
-                `${fnName} : No Asset Type stream found for ${key}`,
-            );
-            return;
-        }
-        // 
+    //     try {
+    //         const assetTypeCurrentPerformance =
+    //             await this.iotServerService.getAssetTypeCurrentPerformanceTelemetry(
+    //                 csvOrgIDs,
+    //                 assetTypeID,
+    //             );
+    //         const message: MessageEvent = {
+    //             data: assetTypeCurrentPerformance,
+    //         };
 
-        try {
-            const assetTypeCurrentPerformance =
-                await this.iotServerService.getAssetTypeCurrentPerformanceTelemetry(
-                    csvOrgIDs,
-                    assetTypeID,
-                );
+    //         stream.next(message);
 
-            const message: MessageEvent = {
-                data: assetTypeCurrentPerformance,
-            };
-
-            stream.next(message);
-
-            this.logger.debug(
-                `${fnName} : Published Asset Type telemetry for ${key}`,
-            );
-        } catch (error) {
-            this.logger.error(
-                `${fnName} : Error publishing Asset Type telemetry for ${key} : ${getTryCatchErrorStr(error)}`,
-            );
-        }
-    }
+    //         this.logger.debug(
+    //             `${fnName} : Published Asset Type telemetry for ${key}`,
+    //         );
+    //     } catch (error) {
+    //         this.logger.error(
+    //             `${fnName} : Error publishing Asset Type telemetry for ${key} : ${getTryCatchErrorStr(error)}`,
+    //         );
+    //     }
+    // }
 
     subscribeRtu(msgId: string): Observable<MessageEvent> {
 
@@ -831,38 +830,123 @@ export class SseService {
     }
 
 
-    // @Cron('*/5 * * * *')
+    private buildAssetTypeKey(csvOrgIDs: string, assetTypeID: string) {
+        // return `${csvOrgIDs}:${assetTypeID}`;
+        return csvOrgIDs + KEY_SEPARATOR + assetTypeID;
+    }
+
+    async subscribeAssetType(csvOrgIDs: string, assetTypeID: string): Promise<Observable<MessageEvent>> {
+        const trimmedOrgIDs = csvOrgIDs.split(',').map(id => id.trim()).filter(Boolean).sort().join(',');
+        const trimmedAssetTypeID = assetTypeID.trim();
+
+        if (!trimmedOrgIDs || !trimmedAssetTypeID) {
+            throw new Error('Organization IDs and Asset Type ID are required');
+        }
+
+        const key = this.buildAssetTypeKey(trimmedOrgIDs, trimmedAssetTypeID);
+
+        let sub = this.assetTypeStreams.get(key);
+
+        if (!sub) {
+            sub = {
+                csvOrgIDs: trimmedOrgIDs,
+                assetTypeID: trimmedAssetTypeID,
+                stream: new ReplaySubject<MessageEvent>(1),
+            };
+            this.assetTypeStreams.set(key, sub);
+
+            await this.handleAssetTypeTelemetry(key);
+        }
+
+        this.logger.debug(`Asset Type client subscribed: ${key}`);
+
+        return sub.stream.pipe(
+            finalize(() => {
+                this.logger.debug(`Asset Type client disconnected: ${key}`);
+                if (!sub!.stream.observed) {
+                    this.assetTypeStreams.delete(key);
+                    this.logger.debug(`Removed Asset Type stream: ${key}`);
+                }
+            }),
+        );
+    }
+
     async handleAssetTypeTelemetryCron() {
         const fnName = this.handleAssetTypeTelemetryCron.name;
+        const keys = Array.from(this.assetTypeStreams.keys());
 
-        const activeStreams = Array.from(
-            this.assetTypeStreams.keys(),
-        );
-
-        if (_.isEmpty(activeStreams)) {
-            this.logger.debug(
-                `${fnName} : No active Asset Type SSE streams`,
-            );
+        if (_.isEmpty(keys)) {
+            this.logger.debug(`${fnName} : No active Asset Type SSE streams`);
             return;
         }
 
-        this.logger.debug(
-            `${fnName} : Processing ${activeStreams.length} Asset Type streams`,
-        );
+        this.logger.debug(`${fnName} : Processing ${keys.length} Asset Type streams`);
 
-        for (const key of activeStreams) {
-            const streamData = this.assetTypeStreamSubscriptions.get(key);
+        for (const key of keys) {
+            this.handleAssetTypeTelemetry(key);
+        }
+    }
 
-            if (!streamData || !this.assetTypeStreams.has(key)) {
-                continue;
-            }
 
-            await this.handleAssetTypeTelemetry(
-                streamData.csvOrgIDs,
-                streamData.assetTypeID,
+    private async handleAssetTypeTelemetry(key: string) {
+        const fnName = this.handleAssetTypeTelemetry.name;
+
+        const sub = this.assetTypeStreams.get(key);
+        if (!sub) {
+            this.logger.debug(`${fnName} : No Asset Type stream found for ${key}`);
+            return;
+        }
+        // 
+        try {
+            const data = await this.iotServerService.getAssetTypeCurrentPerformanceTelemetry(
+                sub.csvOrgIDs,
+                sub.assetTypeID,
+            );
+            sub.stream.next({ data } as MessageEvent);
+            this.logger.debug(`${fnName} : Published Asset Type telemetry for ${key}`);
+        } catch (error) {
+            this.logger.error(
+                `${fnName} : Error publishing Asset Type telemetry for ${key} : ${getTryCatchErrorStr(error)}`,
             );
         }
     }
+
+    // @Cron('*/5 * * * *')
+    // async handleAssetTypeTelemetryCron() {
+    //     const fnName = this.handleAssetTypeTelemetryCron.name;
+
+    //     const activeStreams = Array.from(
+    //         this.assetTypeStreams.keys(),
+    //     );
+
+    //     console.log('active streams', activeStreams);
+
+    //     if (_.isEmpty(activeStreams)) {
+    //         this.logger.debug(
+    //             `${fnName} : No active Asset Type SSE streams`,
+    //         );
+    //         return;
+    //     }
+    //     this.logger.debug(
+    //         `${fnName} : Processing ${activeStreams.length} Asset Type streams`,
+    //     );
+
+    //     for (const key of activeStreams) {
+    //         // const streamData = this.assetTypeStreamSubscriptions.get(key);
+
+    //         // if (!streamData || !this.assetTypeStreams.has(key)) {
+    //         if (!this.assetTypeStreams.has(key)) {
+    //             this.logger.debug(`No stream found for this key: ${key}`);
+    //             continue;
+    //         }
+    //         await this.handleAssetTypeTelemetry(
+    //             streamData.csvOrgIDs,
+    //             streamData.assetTypeID,
+    //         );
+    //     }
+    // }
+
+
 
 
     private wokring = 4;

@@ -3743,7 +3743,6 @@ export class IotServerService {
           this.logger.debug(
             `${msgTemplate} : ${event} : No asset type current performance for asset type : ${assetTypeID}`,
           );
-          //  
           return {};
         }
 

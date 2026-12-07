@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>SSE Tester</title>
+    <style>
+        :root {
+            --bg: #f6f7f9;
+            --card: #fff;
+            --text: #1c1f23;
+            --muted: #6b7280;
+            --border: #d9dde3;
+            --accent: #2563eb;
+            --ok: #16a34a;
+            --err: #dc2626;
+            --logbg: #0f172a;
+            --logtext: #e2e8f0;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg: #0f1115;
+                --card: #181b21;
+                --text: #e5e7eb;
+                --muted: #9ca3af;
+                --border: #2b3038;
+                --accent: #60a5fa;
+                --ok: #4ade80;
+                --err: #f87171;
+                --logbg: #0b0e14;
+                --logtext: #e2e8f0;
+            }
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 16px;
+            background: var(--bg);
+            color: var(--text);
+            font: 14px/1.4 system-ui, sans-serif;
+        }
+
+        h1 {
+            font-size: 18px;
+            margin: 0 0 12px;
+        }
+
+        .base {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .base input {
+            flex: 1;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+            gap: 16px;
+        }
+
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 12px;
+        }
+
+        .card h2 {
+            font-size: 15px;
+            margin: 0 0 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .badge {
+            font-size: 11px;
+            padding: 2px 8px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            color: var(--muted);
+        }
+
+        .badge.on {
+            color: var(--ok);
+            border-color: var(--ok);
+        }
+
+        .badge.err {
+            color: var(--err);
+            border-color: var(--err);
+        }
+
+        label {
+            display: block;
+            font-size: 12px;
+            color: var(--muted);
+            margin: 6px 0 2px;
+        }
+
+        input {
+            width: 100%;
+            padding: 6px 8px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            background: var(--bg);
+            color: var(--text);
+            font: inherit;
+        }
+
+        .btns {
+            display: flex;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        button {
+            padding: 6px 12px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            background: var(--accent);
+            color: #fff;
+            cursor: pointer;
+            font: inherit;
+        }
+
+        button.sec {
+            background: transparent;
+            color: var(--text);
+        }
+
+        button:disabled {
+            opacity: .5;
+            cursor: not-allowed;
+        }
+
+        .meta {
+            font-size: 12px;
+            color: var(--muted);
+            margin-top: 8px;
+        }
+
+        pre {
+            margin: 6px 0 0;
+            padding: 8px;
+            background: var(--logbg);
+            color: var(--logtext);
+            border-radius: 6px;
+            max-height: 260px;
+            overflow: auto;
+            font-size: 12px;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>SSE Tester</h1>
+    <div class="base">
+        <label style="margin:0;white-space:nowrap">Base URL</label>
+        <input id="base" value="http://localhost:3002/sse">
+    </div>
+
+    <div class="grid">
+
+        <div class="card" id="c-asset">
+            <h2>Asset / VD stream <span class="badge" data-badge>disconnected</span></h2>
+            <label>assetId</label><input data-f="assetId">
+            <label>virtualDeviceId (optional)</label><input data-f="virtualDeviceId">
+            <div class="btns"><button data-connect>Connect</button><button class="sec" data-disconnect
+                    disabled>Disconnect</button><button class="sec" data-clear>Clear</button></div>
+            <div class="meta">Messages: <span data-count>0</span> | Last: <span data-last>-</span></div>
+            <label>Last payload</label>
+            <pre data-payload>-</pre>
+            <label>Log</label>
+            <pre data-log></pre>
+        </div>
+
+        <div class="card" id="c-type">
+            <h2>Asset type stream (5 min cron) <span class="badge" data-badge>disconnected</span></h2>
+            <label>csvOrgIDs</label><input data-f="csvOrgIDs" placeholder="org1,org2">
+            <label>assetTypeID</label><input data-f="assetTypeID">
+            <div class="btns"><button data-connect>Connect</button><button class="sec" data-disconnect
+                    disabled>Disconnect</button><button class="sec" data-clear>Clear</button></div>
+            <div class="meta">Messages: <span data-count>0</span> | Last: <span data-last>-</span> | Since last: <span
+                    data-since>-</span></div>
+            <label>Last payload</label>
+            <pre data-payload>-</pre>
+            <label>Log</label>
+            <pre data-log></pre>
+        </div>
+
+        <div class="card" id="c-rtu">
+            <h2>RTU stream <span class="badge" data-badge>disconnected</span></h2>
+            <label>msgId</label><input data-f="msgId">
+            <div class="btns"><button data-connect>Connect</button><button class="sec" data-disconnect
+                    disabled>Disconnect</button><button class="sec" data-clear>Clear</button></div>
+            <div class="meta">Messages: <span data-count>0</span> | Last: <span data-last>-</span></div>
+            <label>Last payload</label>
+            <pre data-payload>-</pre>
+            <label>Log</label>
+            <pre data-log></pre>
+        </div>
+
+    </div>
+
+    <script>
+        const baseEl = document.getElementById('base');
+
+        function setup(cardId, path, fields) {
+            const card = document.getElementById(cardId);
+            const $ = (s) => card.querySelector(s);
+            const badge = $('[data-badge]'), log = $('[data-log]'), payload = $('[data-payload]');
+            const countEl = $('[data-count]'), lastEl = $('[data-last]'), sinceEl = $('[data-since]');
+            const btnC = $('[data-connect]'), btnD = $('[data-disconnect]');
+            let es = null, count = 0, lastAt = null, timer = null;
+
+            const ts = () => new Date().toLocaleTimeString();
+            const addLog = (t) => { log.textContent = `[${ts()}] ${t}\n` + log.textContent; };
+            const setState = (cls, text) => { badge.className = 'badge ' + cls; badge.textContent = text; };
+
+            btnC.onclick = () => {
+                const params = new URLSearchParams();
+                for (const f of fields) {
+                    const v = card.querySelector(`[data-f="${f}"]`).value.trim();
+                    if (v) params.set(f, v);
+                }
+                const url = `${baseEl.value.replace(/\/$/, '')}/${path}?${params}`;
+                addLog('Connecting: ' + url);
+                es = new EventSource(url);
+                btnC.disabled = true; btnD.disabled = false;
+                setState('', 'connecting');
+
+                es.onopen = () => { setState('on', 'connected'); addLog('Connected'); };
+                es.onmessage = (e) => {
+                    count++; lastAt = Date.now();
+                    countEl.textContent = count; lastEl.textContent = ts();
+                    let out = e.data;
+                    try { out = JSON.stringify(JSON.parse(e.data), null, 2); } catch { }
+                    payload.textContent = out;
+                    addLog(`Message #${count} (${e.data.length} chars)`);
+                };
+                es.onerror = () => {
+                    // EventSource auto-reconnects; readyState CLOSED means it gave up
+                    if (es.readyState === EventSource.CLOSED) { setState('err', 'closed'); addLog('Connection closed by server'); disconnect(false); }
+                    else { setState('err', 'reconnecting'); addLog('Error / reconnecting...'); }
+                };
+                if (sinceEl) timer = setInterval(() => { if (lastAt) sinceEl.textContent = Math.round((Date.now() - lastAt) / 1000) + 's'; }, 1000);
+            };
+
+            function disconnect(log = true) {
+                if (es) es.close();
+                es = null; clearInterval(timer);
+                btnC.disabled = false; btnD.disabled = true;
+                if (log) { setState('', 'disconnected'); addLog('Disconnected by client'); }
+            }
+            btnD.onclick = () => disconnect(true);
+            $('[data-clear]').onclick = () => { log.textContent = ''; payload.textContent = '-'; count = 0; countEl.textContent = 0; lastEl.textContent = '-'; lastAt = null; if (sinceEl) sinceEl.textContent = '-'; };
+        }
+
+        setup('c-asset', 'stream', ['assetId', 'virtualDeviceId']);
+        setup('c-type', 'asset-type-stream', ['csvOrgIDs', 'assetTypeID']);
+        setup('c-rtu', 'rtu', ['msgId']);
+    </script>
+</body>
+
+</html>

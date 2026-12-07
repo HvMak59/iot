@@ -1663,54 +1663,6 @@ export class AppModule { }
 // "testBits":0}}
 
 
-
-// throw new BadRequestException("Invalid input");
-// throw new UnauthorizedException("Login required");
-// throw new ForbiddenException("Access denied");
-// throw new NotFoundException("User not found");
-// throw new ConflictException("User already exists");
-// throw new InternalServerErrorException("Something went wrong");
-
-// BadRequestException	400
-// UnauthorizedException	401
-// ForbiddenException	403
-// NotFoundException	404
-// ConflictException	409
-// InternalServerErrorException	500
-
-
-// Primary key	
-// Foreign key	
-// Index	
-// Unique constraint	
-// Joins	
-// Transactions	
-// Normalization	
-// N+1 query problem	
-// Pagination	
-// Query optimization	
-// Isolation levels	
-// Deadlocks	
-// Connection pooling	
-// SQL vs NoSQL	
-
-
-// How does MQTT data reach your backend?
-// How do you process telemetry?
-// What is the difference between current telemetry and historical telemetry?
-// How do you handle duplicate messages?
-// How do you handle invalid telemetry?
-// How do you design the database for telemetry?
-// How do you optimize PostgreSQL queries?
-// Why did you use NestJS?
-// How does TypeORM work?
-// How do you debug production issues?
-// How do you handle errors in asynchronous operations?
-// How do you prevent multiple users from receiving incorrect real-time data?
-// How do you handle concurrent updates?
-// How would you scale your application if device count increases substantially?
-
-
 // line 987 to 1021 comment 
 
 

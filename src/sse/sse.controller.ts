@@ -30,6 +30,12 @@ export class SseController {
         );
     }
 
+    @Post('asset-type-trigger')
+    async triggerAssetTypeCron() {
+        await this.sseService.handleAssetTypeTelemetryCron();
+        return { message: 'Asset type cron triggered' };
+    }
+
     @Post('publish')
     publish() {
         // this.sseService.publish("Lift:vd", []);
