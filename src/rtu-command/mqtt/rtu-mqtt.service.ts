@@ -5,7 +5,7 @@ import { MqttClient } from 'mqtt';
 import { RTU_MQTT_COMMAND_TOPIC_PREFIX, RTU_MQTT_COMMAND_TOPIC_SUFFIX, RTU_MQTT_QOS, RTU_MQTT_RESPONSE_TOPIC, RTU_MQTT_RETAIN } from 'src/app_config/constants';
 import { winstonRtuCommunicationLogger } from 'src/app_config/serverWinston.config';
 import { RtuCommandGateway } from '../websocket-gateway/rtu-command.gateway';
-import { SseService } from 'src/sse/sse.service';
+// import { SseService } from 'src/sse/sse.service';
 
 @Injectable()
 export class RtuMqttService implements OnModuleInit {
@@ -24,7 +24,7 @@ export class RtuMqttService implements OnModuleInit {
     constructor(
         private readonly configService: ConfigService,
         private readonly rtuCommandGateway: RtuCommandGateway,
-        private readonly sseService: SseService,
+        // private readonly sseService: SseService,
     ) { }
 
     async onModuleInit() {

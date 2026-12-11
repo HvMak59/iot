@@ -20,7 +20,8 @@ import { CurrentTelemetryPayload } from 'src/current-telemetry-payload/entities/
 import { AggStrategy } from 'src/utils/enums';
 import { Metric } from 'src/metrics/entities/metric.entity';
 import { TelemetryPayload } from 'src/telemetry-payload/entities/telemetry-payload.entity';
-import { SseService } from 'src/sse/sse.service';
+import { SseV2Service } from 'src/sse/sseV2.service';
+// import { SseService } from 'src/sse/sse.service';
 // import { AggregationService } from './aggregation.service';
 
 @Injectable()
@@ -34,7 +35,7 @@ export class CronJobsService {
         // private readonly virtualDeviceGroupService: VirtualDeviceGroupService,
         // private readonly groupMetricsAttributeAggregationService: GroupMetricsAttributeAggregationService
         // private readonly aggregationService: AggregationService
-        private readonly sseService: SseService
+        private readonly sseV2Service: SseV2Service
     ) { }
 
 
@@ -1145,7 +1146,7 @@ export class CronJobsService {
     @Cron('*/5 * * * *')
     async handleCron() {
         try {
-            await this.sseService.handleAssetTypeTelemetryCron();
+            await this.sseV2Service.handleAssetTypeTelemetryCron();
         } catch (error) {
             this.logger.error(`Asset type SSE cron failed : ${error}`);
         }

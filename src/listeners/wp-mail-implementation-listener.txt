@@ -1,0 +1,82 @@
+
+
+uncomment this this is for wp,mail notifications 
+const assetId = alerts[0].assetId;
+
+const contacts = await this.assetService.findNotificationContacts(assetId);
+console.log(contacts);
+
+const whatsappMessage = alerts
+.map((alert) => {
+
+    const status = alert.closeDateTime
+        ? 'closed'
+        : 'created';
+
+    return `${alert.message} alert is ${status} on asset: ${alert.assetId}`;
+
+})
+.join('\n');
+
+
+for (const phoneNumber of contacts.phoneNumbers) {
+
+try {
+
+        await this.whatsAppService.sendMessageToWp(
+        phoneNumber,
+        whatsappMessage,
+            alerts.some((alert) => !alert.closeDateTime)
+                ? 'created'
+                : 'closed',
+        );
+
+    await this.whatsAppService.sendAlertTemplate(
+        phoneNumber,
+        whatsappMessage
+    );
+
+} catch (error) {
+
+    this.logger.error(
+        `${fnName} : WhatsApp notification failed for ${phoneNumber}`,
+        error,
+    );
+}
+}
+
+const emailMessage = alerts
+.map((alert) => {
+
+    const status = alert.closeDateTime
+        ? 'closed'
+        : 'created';
+
+    return (
+        `${alert.message} alert is ${status} on asset ${alert.assetId}`
+    );
+
+})
+.join('\n\n');
+
+
+if (contacts.emailAddresses.length > 0) {
+
+try {
+    await this.emailService.sendEmail({
+        to: contacts.emailAddresses,
+        subject: 'Hermes Alert Notification',
+        text: emailMessage,
+    });
+
+} catch (error) {
+
+    this.logger.error(
+        `${fnName} : Email notification failed`,
+        error,
+    );
+
+}
+}
+}
+

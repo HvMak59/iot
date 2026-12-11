@@ -175,37 +175,37 @@ export class SseService {
                 const vdACPSByKey =
                     aCPSByVD.get(virtualDeviceId) ?? new Map();
 
-                const vdMessage = {
-                    data: getTPLV3DTO(
-                        vdCTPLs,
-                        CurrentTelemetryPayload,
-                        {
-                            aCPSByKey: vdACPSByKey,
-                            dTMAsByKey,
-                        },
-                    ),
-                }
+                // const vdMessage = {
+                //     data: getTPLV3DTO(
+                //         vdCTPLs,
+                //         CurrentTelemetryPayload,
+                //         {
+                //             aCPSByKey: vdACPSByKey,
+                //             dTMAsByKey,
+                //         },
+                //     ),
+                // }
 
-                this.publish(
-                    assetId!,
-                    vdMessage,
-                    virtualDeviceId,
-                );
+                // this.publish(
+                //     assetId!,
+                //     vdMessage,
+                //     virtualDeviceId,
+                // );
             }
 
             if (this.hasStream(assetId!)) {
                 const message = {
-                    data: getTPLV3DTO(
-                        cTPLs,
-                        CurrentTelemetryPayload,
-                        {
-                            aCPSByKey,
-                            dTMAsByKey,
-                        },
-                    ),
+                    // data: getTPLV3DTO(
+                    //     cTPLs,
+                    //     CurrentTelemetryPayload,
+                    //     {
+                    //         aCPSByKey,
+                    //         dTMAsByKey,
+                    //     },
+                    // ),
                 }
 
-                this.publish(assetId!, message);
+                // this.publish(assetId!, message);
             } else {
                 this.logger.debug(
                     `${fnName} : No stream found for asset ${assetId}`,

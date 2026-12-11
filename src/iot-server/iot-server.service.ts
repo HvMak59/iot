@@ -21,8 +21,8 @@ import { CreateAlertDto } from 'src/alert/dto/create-alert.dto';
 import { InputAlert2Dto } from 'src/alert/dto/input-alert2.dto';
 import { Alert } from 'src/alert/entities/alert.entity';
 import { FindDeviceModelAlertByMultipleIDs } from 'src/device-model-alert/dto/find-device-model-alert-byMultipleIDs.dto';
-import { CreatedAndClosedAlerts, DEVICE_MODEL_WITH_ALERTS_URL, KEY_SEPARATOR, PUBLISH_INTERVAL_IN_SECONDS, SEPARATOR } from 'src/app_config/constants';
-import { convertInputToDate, endOfDate, getAssetID, getMetricDTO, getTelemetryPayloadKey, getTokenString, getTPLV3DTO, getTryCatchErrorStr, maximumDate, startOfDate, throwErrIfNoData } from 'src/utils/others';
+import { CreatedAndClosedAlerts, DEVICE_MODEL_WITH_ALERTS_URL, KEY_SEPARATOR, milliSecondsInOneHour, PUBLISH_INTERVAL_IN_SECONDS, SEPARATOR } from 'src/app_config/constants';
+import { convertInputToDate, convertpossibleStringTypeToInt, endOfDate, getAssetID, getMetricDTO, getTelemetryPayloadKey, getTokenString, getTPLV3DTO, getTryCatchErrorStr, maximumDate, startOfDate, throwErrIfNoData } from 'src/utils/others';
 import { DeviceModel } from 'src/device-model/entities/device-model.entity';
 import { AlertMaster } from 'src/alert-master/entities/alert-master.entity';
 import { CurrentOpenAlert } from 'src/current-open-alert/entities/current-open-alert.entity';
@@ -76,6 +76,9 @@ import { Org } from 'src/org/entities/org.entity';
 import { CapacityDto } from './dto/capacity.dto';
 import { FindAssetTypeCurrentPerformanceSourceByMultipleIDsDto } from 'src/asset-type-current-performance-source/dto/find-asset-type-current-performance-source-by-multipleIDs.dto';
 import { AssetTypeCurrentPerformanceSourceService } from 'src/asset-type-current-performance-source/asset-type-current-performance-source.service';
+import { endOfDay, isToday, startOfDay } from 'date-fns';
+import { FindVirtualDeviceDto } from 'src/virtual-device/dto/find-virtual-device.dto';
+import { MetricsDisplay } from 'src/utils/commonModels/metrics-display.entity';
 // import { CurrentOpenAlertService } from 'current-open-alert/current-open-alert.service';
 
 // import { TelemetryPayloadsRepo } from 'src/telemetry-payload/entities/telemetry-payload_repo.entity';
@@ -2851,12 +2854,131 @@ export class IotServerService {
 
 
 
-  async getDatedAssetCurrentPerformanceTelemetry(
+  // async getDatedAssetCurrentPerformanceTelemetry(
+  //   assetId: string,
+  //   inputDateInEpoch: number,
+  // ) {
+  //   const inputDate = convertInputToDate(inputDateInEpoch);
+  //   const fnName = this.getDatedAssetCurrentPerformanceTelemetry.name;
+  //   this.logger.debug(
+  //     `${fnName} : Input assetId : ${assetId}, Input date in Epoch : ${inputDateInEpoch}, Input date : ${inputDate} : Start`,
+  //   );
+
+  //   const aCPSs =
+  //     await this.assetCurrentPerformanceSourceService.findByMultipleIDs({
+  //       csvAssetIDs: assetId,
+  //     });
+  //   this.logger.debug(
+  //     `${fnName} : No of Asset Current Performance Sources : ${aCPSs.length}`,
+  //   );
+  //   throwErrIfNoData<AssetCurrentPerformanceSource>(
+  //     aCPSs,
+  //     `No asset current performance sources for Asset ${assetId}`,
+  //   );
+
+  //   const assetCurrPerfSrcByKey = new Map<
+  //     string,
+  //     AssetCurrentPerformanceSource
+  //   >();
+  //   const findCTPLDTOs: FindCurrentTelemetryDto[] = [];
+  //   // const partialACPSs: Partial<AssetCurrentPerformanceSource>[] = [];
+  //   const deviceTypeIDSet = new Set<string>();
+
+  //   for (const assetCurrPerfSrc of aCPSs) {
+  //     const aCPSObj = new AssetCurrentPerformanceSource(assetCurrPerfSrc);
+  //     if (aCPSObj.virtualDevice?.deviceTypeId) {
+  //       deviceTypeIDSet.add(aCPSObj.virtualDevice.deviceTypeId);
+  //     }
+  //     const findMetricDTO: FindMetricDto = {
+  //       metricsAttributeId: aCPSObj.metricsAttributeId,
+  //     };
+  //     findCTPLDTOs.push({
+  //       assetId: aCPSObj.assetId,
+  //       virtualDeviceId: aCPSObj.virtualDeviceId ?? IsNull(),
+  //       metric: findMetricDTO,
+  //     });
+  //     // partialACPSs.push({
+  //     //   assetId: aCPSObj.assetId,
+  //     //   virtualDeviceId: aCPSObj.virtualDeviceId,
+  //     //   metricsAttributeId: aCPSObj.metricsAttributeId,
+  //     // });
+  //     // assetCurrPerfSrcByKey.set(aCPSObj.getKey(), aCPSObj);
+  //   }
+  //   this.logger.debug(
+  //     `${fnName} : No of Device type ID set : ${deviceTypeIDSet.size}`,
+  //   );
+  //   /* dTMAs are required to get the displayOrder */
+  //   // let dTMAs: DeviceTypeMetricsAttribute[] = [];
+  //   let dTMAsByKey: { [key: string]: DeviceTypeMetricsAttribute[] } = {};
+  //   if (deviceTypeIDSet.size > 0) {
+  //     dTMAsByKey = await this.deviceTypeMetricsAttributeService.dTMAsByByKey(
+  //       {
+  //         csvDeviceTypeIDs: [...deviceTypeIDSet].join(','),
+  //       },
+  //       false,
+  //       true,
+  //     );
+  //   }
+
+  //   const cTPLsByTime =
+  //     await this.currentTelemetryPayloadService.findByMultipleConditionsGroupByTime(
+  //       findCTPLDTOs,
+  //     );
+  //   /* TODO - Here, we are checking only the first date in cTPLsByTime to decide whether to fetch telemetry from telemetry payloads or not. We need to check for all the dates in cTPLsByTime and find the max date and compare it with input date. If max date is greater than input date, then fetch telemetry from telemetry payloads, else return cTPLsByTime */
+  //   const cTPLOnlyDate = startOfDate(
+  //     new Date(parseInt(Object.keys(cTPLsByTime)[0])),
+  //   );
+  //   const startOfDateInput = startOfDate(inputDate);
+  //   this.logger.debug(
+  //     `${fnName} : Input date only : ${startOfDateInput} , Retrieved date only : ${cTPLOnlyDate}`,
+  //   );
+  //   if (cTPLOnlyDate > startOfDateInput) {
+  //     this.logger.debug(
+  //       `${fnName} : Retrieved date is greater than input date : ${cTPLOnlyDate} > ${startOfDateInput}`,
+  //     );
+  //     this.logger.debug(
+  //       `${fnName} : Finding telemetry from Telemetry payloads`,
+  //     );
+  //     const tPLs =
+  //       await this.telemetryPayloadService.findLatestTPLForATimePeriod(
+  //         // partialACPSs,
+  //         findCTPLDTOs,
+  //         startOfDateInput.valueOf(),
+  //         endOfDate(inputDate).valueOf(),
+  //       );
+  //     // return new TelemetryPayloadsRepo(tPLs).getCTPLDTOV3(
+  //     //   assetCurrPerfSrcByKey,
+  //     //   dTMAsByKey,
+  //     // );
+  //     // return new TelemetryPayloadsRepo(tPLs).getCTPLDTOV3({
+  //     //   aCPSByKey: assetCurrPerfSrcByKey,
+  //     //   dTMAsByKey,
+  //     // });
+  //   }
+  //   else {
+  //     this.logger.debug(
+  //       `${fnName} : Input date is greater than or equal to retrieved date : ${startOfDateInput} => ${cTPLOnlyDate}`,
+  //     );
+  //     // return new CurrentTelemetryPayloadsRepo(
+  //     //   Object.values(cTPLsByTime).flat(),
+  //     // ).getCTPLDTOV3(assetCurrPerfSrcByKey, dTMAsByKey);
+
+  //     return new CurrentTelemetryPayloadsRepo(
+  //       Object.values(cTPLsByTime).flat(),
+  //     ).getCTPLDTOV3({
+  //       aCPSByKey: assetCurrPerfSrcByKey,
+  //       dTMAsByKey,
+  //     });
+  //   }
+  // }
+
+
+  async getDatedAssetCurrentPerformanceTelemetryV2(
     assetId: string,
     inputDateInEpoch: number,
   ) {
     const inputDate = convertInputToDate(inputDateInEpoch);
-    const fnName = this.getDatedAssetCurrentPerformanceTelemetry.name;
+    const fnName = this.getDatedAssetCurrentPerformanceTelemetryV2.name;
     this.logger.debug(
       `${fnName} : Input assetId : ${assetId}, Input date in Epoch : ${inputDateInEpoch}, Input date : ${inputDate} : Start`,
     );
@@ -2873,19 +2995,24 @@ export class IotServerService {
       `No asset current performance sources for Asset ${assetId}`,
     );
 
-    const assetCurrPerfSrcByKey = new Map<
+    /* const assetCurrPerfSrcByKey = new Map<
       string,
       AssetCurrentPerformanceSource
+    >(); */
+    const metricsDisplayByPK: Map<string, MetricsDisplay> = new Map<
+      string,
+      MetricsDisplay
     >();
     const findCTPLDTOs: FindCurrentTelemetryDto[] = [];
-    // const partialACPSs: Partial<AssetCurrentPerformanceSource>[] = [];
-    const deviceTypeIDSet = new Set<string>();
+    const findTPLDTOs: FindTelemetryPayloadDto[] = [];
+    //const partialACPSs: Partial<AssetCurrentPerformanceSource>[] = [];
+    //const deviceTypeIDSet = new Set<string>();
 
     for (const assetCurrPerfSrc of aCPSs) {
       const aCPSObj = new AssetCurrentPerformanceSource(assetCurrPerfSrc);
-      if (aCPSObj.virtualDevice?.deviceTypeId) {
+      /* if (aCPSObj.virtualDevice?.deviceTypeId) {
         deviceTypeIDSet.add(aCPSObj.virtualDevice.deviceTypeId);
-      }
+      } */
       const findMetricDTO: FindMetricDto = {
         metricsAttributeId: aCPSObj.metricsAttributeId,
       };
@@ -2894,34 +3021,65 @@ export class IotServerService {
         virtualDeviceId: aCPSObj.virtualDeviceId ?? IsNull(),
         metric: findMetricDTO,
       });
-      // partialACPSs.push({
-      //   assetId: aCPSObj.assetId,
-      //   virtualDeviceId: aCPSObj.virtualDeviceId,
-      //   metricsAttributeId: aCPSObj.metricsAttributeId,
-      // });
-      // assetCurrPerfSrcByKey.set(aCPSObj.getKey(), aCPSObj);
-    }
-    this.logger.debug(
-      `${fnName} : No of Device type ID set : ${deviceTypeIDSet.size}`,
-    );
-    /* dTMAs are required to get the displayOrder */
-    // let dTMAs: DeviceTypeMetricsAttribute[] = [];
-    let dTMAsByKey: { [key: string]: DeviceTypeMetricsAttribute[] } = {};
-    if (deviceTypeIDSet.size > 0) {
-      dTMAsByKey = await this.deviceTypeMetricsAttributeService.dTMAsByByKey(
-        {
-          csvDeviceTypeIDs: [...deviceTypeIDSet].join(','),
-        },
-        false,
-        true,
+      findTPLDTOs.push({
+        assetId: aCPSObj.assetId,
+        virtualDeviceId: aCPSObj.virtualDeviceId ?? IsNull(),
+        metricsAttributeId: aCPSObj.metricsAttributeId,
+      });
+      /* partialACPSs.push({
+        assetId: aCPSObj.assetId,
+        virtualDeviceId: aCPSObj.virtualDeviceId,
+        metricsAttributeId: aCPSObj.metricsAttributeId,
+      }); */
+      metricsDisplayByPK.set(
+        aCPSObj.getKey(),
+        MetricsDisplay.fromACPS(aCPSObj),
       );
     }
+    /* let dTMAsByKey: { [key: string]: DeviceTypeMetricsAttribute[] } = {};
+    if (deviceTypeIDSet.size > 0) {
+      dTMAsByKey =
+        await this.deviceTypeMetricsAttributeService.dTMAsByDeviceTypeAndMA(
+          {
+            csvDeviceTypeIDs: [...deviceTypeIDSet].join(','),
+          },
+          false,
+          true,
+        );
+    } */
 
-    const cTPLsByTime =
+    //let tPLs: TelemetryPayload[] = [];
+
+    if (isToday(inputDate)) {
+      let cTPLs =
+        await this.currentTelemetryPayloadService.findByMultipleConditions(
+          findCTPLDTOs,
+        );
+      if (_.isEmpty(cTPLs)) {
+        cTPLs = [];
+      }
+      this.logger.debug(
+        `${fnName} : No of current telemetry payloads : ${cTPLs.length}`,
+      );
+      return new CurrentTelemetryPayloadsRepo(cTPLs).getCTPLDTOV5(
+        metricsDisplayByPK,
+      );
+    } else {
+      let tPLs = await this.telemetryPayloadService.findLatestTPLForATimePeriod(
+        findTPLDTOs,
+        startOfDay(inputDate).valueOf(),
+        endOfDay(inputDate).valueOf(),
+      );
+      if (_.isEmpty(tPLs)) {
+        tPLs = [];
+      }
+      return new TelemetryPayloadsRepo(tPLs).getCTPLDTOV5(metricsDisplayByPK);
+    }
+
+    /* const cTPLsByTime =
       await this.currentTelemetryPayloadService.findByMultipleConditionsGroupByTime(
         findCTPLDTOs,
       );
-    /* TODO - Here, we are checking only the first date in cTPLsByTime to decide whether to fetch telemetry from telemetry payloads or not. We need to check for all the dates in cTPLsByTime and find the max date and compare it with input date. If max date is greater than input date, then fetch telemetry from telemetry payloads, else return cTPLsByTime */
     const cTPLOnlyDate = startOfDate(
       new Date(parseInt(Object.keys(cTPLsByTime)[0])),
     );
@@ -2938,37 +3096,390 @@ export class IotServerService {
       );
       const tPLs =
         await this.telemetryPayloadService.findLatestTPLForATimePeriod(
-          // partialACPSs,
-          findCTPLDTOs,
+          partialACPSs,
           startOfDateInput.valueOf(),
           endOfDate(inputDate).valueOf(),
         );
-      // return new TelemetryPayloadsRepo(tPLs).getCTPLDTOV3(
-      //   assetCurrPerfSrcByKey,
-      //   dTMAsByKey,
-      // );
-      // return new TelemetryPayloadsRepo(tPLs).getCTPLDTOV3({
-      //   aCPSByKey: assetCurrPerfSrcByKey,
-      //   dTMAsByKey,
-      // });
-    }
-    else {
+      return new TelemetryPayloadsRepo(tPLs).getCTPLDTOV3(
+        assetCurrPerfSrcByKey,
+        dTMAsByKey,
+      );
+    } else {
       this.logger.debug(
         `${fnName} : Input date is greater than or equal to retrieved date : ${startOfDateInput} => ${cTPLOnlyDate}`,
       );
-      // return new CurrentTelemetryPayloadsRepo(
-      //   Object.values(cTPLsByTime).flat(),
-      // ).getCTPLDTOV3(assetCurrPerfSrcByKey, dTMAsByKey);
-
       return new CurrentTelemetryPayloadsRepo(
         Object.values(cTPLsByTime).flat(),
-      ).getCTPLDTOV3({
-        aCPSByKey: assetCurrPerfSrcByKey,
-        dTMAsByKey,
-      });
-    }
+      ).getCTPLDTOV3(assetCurrPerfSrcByKey, dTMAsByKey);
+    } */
   }
 
+
+  // async getAssetPerformanceTelemetryForAllMetricsAttributes1(
+  //   searchCriteria: FindAssetPerformanceTelemetry,
+  // ): Promise<TelemetryPayloadDto[]> {
+  //   const fnName =
+  //     this.getAssetPerformanceTelemetryForAllMetricsAttributes1.name;
+  //   const input = `Input: SearchCriteria 1 : ${JSON.stringify(searchCriteria)}`;
+  //   this.logger.debug(fnName + KEY_SEPARATOR + input);
+
+  //   // Find AssetCurrentPErformanceSources
+  //   const aCPSs = await this.assetCurrentPerformanceSourceService.findByAssetId(
+  //     searchCriteria.assetId,
+  //   );
+
+  //   throwErrIfNoData(
+  //     aCPSs,
+  //     `AssetCurrPerfSource not found for asset id ${searchCriteria.assetId}`,
+  //   );
+
+  //   this.logger.debug(
+  //     fnName +
+  //     `No of asset current performance sources for ${searchCriteria.assetId} : ${aCPSs.length}`,
+  //   );
+
+  //   const startTimeInt = convertpossibleStringTypeToInt(
+  //     searchCriteria.startTime,
+  //   );
+
+  //   const endTimeInt = convertpossibleStringTypeToInt(searchCriteria.endTime);
+
+  //   const findTelemetryPayloadDtos:
+  //     | FindTelemetryPayloadDto[]
+  //     | FindTodayTelemetryPayloadDto[] = [];
+  //   const labelByACPSKey = new Map<string, string>();
+
+  //   for (const aCPS of aCPSs) {
+  //     const aCPSObj = new AssetCurrentPerformanceSource(aCPS);
+
+  //     labelByACPSKey.set(
+  //       aCPSObj.getKey(),
+  //       aCPS.assetTypeCurrentPerformanceSource.label,
+  //     );
+
+  //     findTelemetryPayloadDtos.push({
+  //       assetId: aCPSObj.assetId,
+  //       virtualDeviceId: aCPSObj.virtualDeviceId,
+  //       metricsAttributeId: aCPSObj.metricsAttributeId,
+  //     });
+  //   }
+
+  //   const todayDate = new Date();
+  //   todayDate.setHours(0, 0, 0, 0);
+  //   const givenDate = new Date(startTimeInt);
+  //   givenDate.setHours(0, 0, 0, 0);
+  //   let telemetryPayloads = [];
+  //   if (todayDate.getTime() === givenDate.getTime()) {
+  //     this.logger.debug(`${fnName} : Fetching from TodayTelemetryPayloads`);
+  //     telemetryPayloads =
+  //       await this.todayTelemetryPayloadService.findManyMetricsAttribsForATimePeriod(
+  //         findTelemetryPayloadDtos,
+  //         startTimeInt,
+  //         endTimeInt,
+  //       );
+  //   } else {
+  //     this.logger.debug(`${fnName} : Fetching from TelemetryPayloads`);
+  //     telemetryPayloads =
+  //       await this.telemetryPayloadService.findManyMetricsAttribsForATimePeriod(
+  //         findTelemetryPayloadDtos,
+  //         startTimeInt,
+  //         endTimeInt,
+  //       );
+  //   }
+  //   this.logger.debug(
+  //     `${fnName} : Fetched number of telemetryPayloads are : ${telemetryPayloads.length}`,
+  //   );
+
+  //   const telemetryPayloadDtos: TelemetryPayloadDto[] = [];
+  //   const groupedPayloads = _.groupBy(telemetryPayloads, (payload) => {
+  //     const payloadObj = new TelemetryPayload(payload);
+  //     return payloadObj.getAttributeKey();
+  //   });
+  //   for (const [key, payloads] of Object.entries(groupedPayloads)) {
+  //     if (payloads.length > 0) {
+  //       let lastAcceptedTime = 0;
+  //       const metrics: Partial<Metric>[] = [];
+  //       for (const payload of payloads) {
+  //         const payloadTimeInEpoch = new Date(
+  //           payload.metric.txnCaptureTime,
+  //         ).valueOf();
+  //         if (payloadTimeInEpoch - lastAcceptedTime > milliSecondsInOneHour) {
+  //           metrics.push(getMetricDTO(payload.metric));
+  //           lastAcceptedTime = payloadTimeInEpoch;
+  //         }
+  //       }
+  //       const telemetryDevice = TelemetryDevice.createFromTelemetry(
+  //         payloads[0],
+  //       );
+  //       telemetryPayloadDtos.push(
+  //         new TelemetryPayloadDto(telemetryDevice, metrics, {
+  //           metricsAttributeId: payloads[0].metric.metricsAttributeId,
+  //           frequency: payloads[0].metric.frequency,
+  //           displayName:
+  //             labelByACPSKey.get(key) ?? payloads[0].metric.metricsAttributeId,
+  //           unit: payloads[0].metric.unit,
+  //         }),
+  //       );
+  //     }
+  //   }
+  //   return telemetryPayloadDtos;
+  // }
+
+
+  async getAssetPerformanceTelemetryForAllMetricsAttributes1(
+    searchCriteria: FindAssetPerformanceTelemetry,
+  ): Promise<TelemetryPayloadDto[]> {
+    const fnName =
+      this.getAssetPerformanceTelemetryForAllMetricsAttributes1.name;
+    const input = `Input: SearchCriteria 1 : ${JSON.stringify(searchCriteria)}`;
+    this.logger.debug(fnName + KEY_SEPARATOR + input);
+
+    // Find AssetCurrentPErformanceSources
+    const aCPSs = await this.assetCurrentPerformanceSourceService.findByAssetId(
+      searchCriteria.assetId,
+    );
+
+    throwErrIfNoData(
+      aCPSs,
+      `AssetCurrPerfSource not found for asset id ${searchCriteria.assetId}`,
+    );
+
+    this.logger.debug(
+      fnName +
+      `No of asset current performance sources for ${searchCriteria.assetId} : ${aCPSs.length}`,
+    );
+
+    const startTimeInt = convertpossibleStringTypeToInt(
+      searchCriteria.startTime,
+    );
+
+    const endTimeInt = convertpossibleStringTypeToInt(searchCriteria.endTime);
+
+    const findTelemetryPayloadDtos: FindTelemetryPayloadDto[] = [];
+    const labelByACPSKey = new Map<string, string>();
+
+    for (const aCPS of aCPSs) {
+      const aCPSObj = new AssetCurrentPerformanceSource(aCPS);
+
+      labelByACPSKey.set(
+        aCPSObj.getKey(),
+        aCPS.assetTypeCurrentPerformanceSource.label,
+      );
+
+      findTelemetryPayloadDtos.push({
+        assetId: aCPSObj.assetId,
+        virtualDeviceId: aCPSObj.virtualDeviceId,
+        metricsAttributeId: aCPSObj.metricsAttributeId,
+      });
+    }
+
+    // const todayDate = new Date();
+    // todayDate.setHours(0, 0, 0, 0);
+    // const givenDate = new Date(startTimeInt);
+    // givenDate.setHours(0, 0, 0, 0);
+    // if (todayDate.getTime() === givenDate.getTime()) {
+    // this.logger.debug(`${fnName} : Fetching from TodayTelemetryPayloads`);
+    // telemetryPayloads =
+    // await this.todayTelemetryPayloadService.findManyMetricsAttribsForATimePeriod(
+    // await this.telemetryPayloadService.findLatestTPLForATimePeriod(
+    //   findTelemetryPayloadDtos,
+    //   startTimeInt,
+    //   endTimeInt,
+    // );
+    // } else {
+
+    let telemetryPayloads = [];
+
+    this.logger.debug(`${fnName} : Fetching from TelemetryPayloads`);
+    telemetryPayloads =
+      await this.telemetryPayloadService.findManyMetricsAttribsForATimePeriod(
+        findTelemetryPayloadDtos,
+        startTimeInt,
+        endTimeInt,
+      );
+    // }
+    this.logger.debug(
+      `${fnName} : Fetched number of telemetryPayloads are : ${telemetryPayloads.length}`,
+    );
+
+    const telemetryPayloadDtos: TelemetryPayloadDto[] = [];
+    const groupedPayloads = _.groupBy(telemetryPayloads, (payload) => {
+      const payloadObj = new TelemetryPayload(payload);
+      return payloadObj.getAttributeKey();
+    });
+    for (const [key, payloads] of Object.entries(groupedPayloads)) {
+      if (payloads.length > 0) {
+        let lastAcceptedTime = 0;
+        const metrics: Partial<Metric>[] = [];
+        for (const payload of payloads) {
+          const payloadTimeInEpoch = new Date(
+            payload.metric.txnCaptureTime,
+          ).valueOf();
+          if (payloadTimeInEpoch - lastAcceptedTime > milliSecondsInOneHour) {
+            metrics.push(getMetricDTO(payload.metric));
+            lastAcceptedTime = payloadTimeInEpoch;
+          }
+        }
+        // 
+        const telemetryDevice = TelemetryDevice.createFromTelemetry(
+          payloads[0],
+        );
+        telemetryPayloadDtos.push(
+          new TelemetryPayloadDto(telemetryDevice, metrics, {
+            metricsAttributeId: payloads[0].metric.metricsAttributeId,
+            frequency: payloads[0].metric.frequency,
+            displayName:
+              labelByACPSKey.get(key) ?? payloads[0].metric.metricsAttributeId,
+            unit: payloads[0].metric.unit,
+          }),
+        );
+      }
+    }
+    return telemetryPayloadDtos;
+  }
+
+
+  private a5 = 4;
+  // async getDatedAssetCurrentPerformanceTelemetryV2(
+  //   assetId: string,
+  //   inputDateInEpoch: number,
+  // ) {
+  //   const inputDate = convertInputToDate(inputDateInEpoch);
+  //   const fnName = this.getDatedAssetCurrentPerformanceTelemetryV2.name;
+  //   this.logger.debug(
+  //     `${fnName} : Input assetId : ${assetId}, Input date in Epoch : ${inputDateInEpoch}, Input date : ${inputDate} : Start`,
+  //   );
+
+  //   const aCPSs =
+  //     await this.assetCurrentPerformanceSourceService.findByMultipleIDs({
+  //       csvAssetIDs: assetId,
+  //     });
+  //   this.logger.debug(
+  //     `${fnName} : No of Asset Current Performance Sources : ${aCPSs.length}`,
+  //   );
+  //   throwErrIfNoData<AssetCurrentPerformanceSource>(
+  //     aCPSs,
+  //     `No asset current performance sources for Asset ${assetId}`,
+  //   );
+
+  //   /* const assetCurrPerfSrcByKey = new Map<
+  //     string,
+  //     AssetCurrentPerformanceSource
+  //   >(); */
+  //   const metricsDisplayByPK: Map<string, MetricsDisplay> = new Map<
+  //     string,
+  //     MetricsDisplay
+  //   >();
+  //   const findCTPLDTOs: FindCurrentTelemetryDto[] = [];
+  //   const findTPLDTOs: FindTelemetryPayloadDto[] = [];
+  //   //const partialACPSs: Partial<AssetCurrentPerformanceSource>[] = [];
+  //   //const deviceTypeIDSet = new Set<string>();
+
+  //   for (const assetCurrPerfSrc of aCPSs) {
+  //     const aCPSObj = new AssetCurrentPerformanceSource(assetCurrPerfSrc);
+  //     /* if (aCPSObj.virtualDevice?.deviceTypeId) {
+  //       deviceTypeIDSet.add(aCPSObj.virtualDevice.deviceTypeId);
+  //     } */
+  //     const findMetricDTO: FindMetricDto = {
+  //       metricsAttributeId: aCPSObj.metricsAttributeId,
+  //     };
+  //     findCTPLDTOs.push({
+  //       assetId: aCPSObj.assetId,
+  //       virtualDeviceId: aCPSObj.virtualDeviceId ?? IsNull(),
+  //       metric: findMetricDTO,
+  //     });
+  //     findTPLDTOs.push({
+  //       assetId: aCPSObj.assetId,
+  //       virtualDeviceId: aCPSObj.virtualDeviceId ?? IsNull(),
+  //       metricsAttributeId: aCPSObj.metricsAttributeId,
+  //     });
+  //     /* partialACPSs.push({
+  //       assetId: aCPSObj.assetId,
+  //       virtualDeviceId: aCPSObj.virtualDeviceId,
+  //       metricsAttributeId: aCPSObj.metricsAttributeId,
+  //     }); */
+  //     metricsDisplayByPK.set(
+  //       aCPSObj.getKey(),
+  //       MetricsDisplay.fromACPS(aCPSObj),
+  //     );
+  //   }
+  //   /* let dTMAsByKey: { [key: string]: DeviceTypeMetricsAttribute[] } = {};
+  //   if (deviceTypeIDSet.size > 0) {
+  //     dTMAsByKey =
+  //       await this.deviceTypeMetricsAttributeService.dTMAsByDeviceTypeAndMA(
+  //         {
+  //           csvDeviceTypeIDs: [...deviceTypeIDSet].join(','),
+  //         },
+  //         false,
+  //         true,
+  //       );
+  //   } */
+
+  //   //let tPLs: TelemetryPayload[] = [];
+
+  //   if (isToday(inputDate)) {
+  //     let cTPLs =
+  //       await this.currentTelemetryPayloadService.findByMultipleConditions(
+  //         findCTPLDTOs,
+  //       );
+  //     if (_.isEmpty(cTPLs)) {
+  //       cTPLs = [];
+  //     }
+  //     this.logger.debug(
+  //       `${fnName} : No of current telemetry payloads : ${cTPLs.length}`,
+  //     );
+  //     return new CurrentTelemetryPayloadsRepo(cTPLs).getCTPLDTOV5(
+  //       metricsDisplayByPK,
+  //     );
+  //   } else {
+  //     let tPLs = await this.telemetryPayloadService.findLatestTPLForATimePeriod(
+  //       findTPLDTOs,
+  //       startOfDay(inputDate).valueOf(),
+  //       endOfDay(inputDate).valueOf(),
+  //     );
+  //     if (_.isEmpty(tPLs)) {
+  //       tPLs = [];
+  //     }
+  //     return new TelemetryPayloadsRepo(tPLs).getCTPLDTOV5(metricsDisplayByPK);
+  //   }
+
+  //   /* const cTPLsByTime =
+  //     await this.currentTelemetryPayloadService.findByMultipleConditionsGroupByTime(
+  //       findCTPLDTOs,
+  //     );
+  //   const cTPLOnlyDate = startOfDate(
+  //     new Date(parseInt(Object.keys(cTPLsByTime)[0])),
+  //   );
+  //   const startOfDateInput = startOfDate(inputDate);
+  //   this.logger.debug(
+  //     `${fnName} : Input date only : ${startOfDateInput} , Retrieved date only : ${cTPLOnlyDate}`,
+  //   );
+  //   if (cTPLOnlyDate > startOfDateInput) {
+  //     this.logger.debug(
+  //       `${fnName} : Retrieved date is greater than input date : ${cTPLOnlyDate} > ${startOfDateInput}`,
+  //     );
+  //     this.logger.debug(
+  //       `${fnName} : Finding telemetry from Telemetry payloads`,
+  //     );
+  //     const tPLs =
+  //       await this.telemetryPayloadService.findLatestTPLForATimePeriod(
+  //         partialACPSs,
+  //         startOfDateInput.valueOf(),
+  //         endOfDate(inputDate).valueOf(),
+  //       );
+  //     return new TelemetryPayloadsRepo(tPLs).getCTPLDTOV3(
+  //       assetCurrPerfSrcByKey,
+  //       dTMAsByKey,
+  //     );
+  //   } else {
+  //     this.logger.debug(
+  //       `${fnName} : Input date is greater than or equal to retrieved date : ${startOfDateInput} => ${cTPLOnlyDate}`,
+  //     );
+  //     return new CurrentTelemetryPayloadsRepo(
+  //       Object.values(cTPLsByTime).flat(),
+  //     ).getCTPLDTOV3(assetCurrPerfSrcByKey, dTMAsByKey);
+  //   } */
+  // }
 
 
   private e = "this is working";
@@ -3186,11 +3697,11 @@ export class IotServerService {
         `${fnName} : Loading CurrentTelemetryPayload`,
       );
 
-      return new CurrentTelemetryPayloadsRepo(
-        Object.values(cTPLsByTime).flat(),
-      ).getCTPLDTOV3({
-        dTMAsByKey,
-      });
+      // return new CurrentTelemetryPayloadsRepo(
+      //   Object.values(cTPLsByTime).flat(),
+      // ).getCTPLDTOV3({
+      //   dTMAsByKey,
+      // });
     }
   }
 
@@ -3220,6 +3731,117 @@ export class IotServerService {
   }
 
 
+
+  async getDatedDeviceCurrentPerformanceTelemetry(
+    assetID: string,
+    virtualDeviceID: string,
+    inputDateInEpoch: number,
+    deviceTypeID?: string,
+  ) {
+    const fnName = this.getDatedDeviceCurrentPerformanceTelemetry.name;
+    const input = `Input : Asset ID : ${assetID}, Virtual Device ID : ${virtualDeviceID}, Device type ID : ${deviceTypeID}`;
+    try {
+      this.logger.debug(`${fnName} : Start`);
+      this.logger.debug(`${fnName} : ${input}`);
+      const vDNameByVDID: Map<string, string> = new Map();
+      //if (!deviceTypeID) {
+      this.logger.debug(`${fnName} : Device type ID is not provided`);
+      const findVirtualDeviceDTO: FindVirtualDeviceDto = {
+        assetId: assetID,
+        id: virtualDeviceID,
+      };
+
+      const virtualDevice =
+        await this.virtualDeviceService.findOne(findVirtualDeviceDTO);
+      if (!virtualDevice) {
+        const errMsg = `Virtual Device not found for Asset ID : ${assetID}, Virtual Device ID : ${virtualDeviceID}`;
+        throw new Error(errMsg);
+      }
+      vDNameByVDID.set(virtualDevice.id, virtualDevice.name);
+      deviceTypeID = virtualDevice.deviceTypeId;
+      for (const [vDId, vDName] of vDNameByVDID.entries()) {
+        this.logger.debug(`${fnName} : vDID : ${vDId}, vDName : ${vDName}`);
+      }
+      //}
+      let dTMAs: DeviceTypeMetricsAttribute[] = [];
+      if (deviceTypeID) {
+        dTMAs =
+          await this.deviceTypeMetricsAttributeService.findByMultipleIDsWithMinimalFields(
+            {
+              csvDeviceTypeIDs: deviceTypeID,
+            },
+            false,
+            true,
+          );
+      } else {
+        const errMsg = `Device type ID is not provided and could not be found for Asset ID : ${assetID}, Virtual Device ID : ${virtualDeviceID}`;
+        throw new Error(errMsg);
+      }
+
+      if (_.isEmpty(dTMAs)) {
+        const errMsg = `Device type metrics attributes not found for Device type ID : ${deviceTypeID}`;
+        throw new Error(errMsg);
+      }
+      const metricsDisplaysByPK: Map<string, MetricsDisplay> = new Map();
+      const findCTDTOs: FindCurrentTelemetryDto[] = [];
+      const findTPLDTOs: FindTelemetryPayloadDto[] = [];
+      for (const dTMA of dTMAs) {
+        const metricsDisplay: MetricsDisplay = MetricsDisplay.fromDTMA(
+          assetID,
+          virtualDeviceID,
+          dTMA,
+        );
+        metricsDisplaysByPK.set(metricsDisplay.getPK(), metricsDisplay);
+        const findMetricDTO: FindMetricDto = {
+          metricsAttributeId: dTMA.metricsAttributeId,
+        };
+        const findCurrentTelemetryDto: FindCurrentTelemetryDto = {
+          assetId: assetID,
+          virtualDeviceId: virtualDeviceID,
+          metric: findMetricDTO,
+        };
+        findCTDTOs.push(findCurrentTelemetryDto);
+        findTPLDTOs.push({
+          assetId: assetID,
+          virtualDeviceId: virtualDeviceID ?? IsNull(),
+          metricsAttributeId: dTMA.metricsAttributeId,
+        });
+      }
+      const inputDate = convertInputToDate(inputDateInEpoch);
+      if (isToday(inputDate)) {
+        this.logger.debug(
+          `${fnName} : Input date is today, fetching current telemetry payloads`,
+        );
+        const currentTelemetryPayloads =
+          await this.currentTelemetryPayloadService.findAll(findCTDTOs);
+
+        this.logger.debug(
+          `${fnName} : vDNameByVDID Size : ${vDNameByVDID.size}`,
+        );
+        return new CurrentTelemetryPayloadsRepo(
+          currentTelemetryPayloads,
+        ).getCTPLDTOV5(metricsDisplaysByPK, vDNameByVDID);
+      } else {
+        this.logger.debug(
+          `${fnName} : Input date is not today, fetching telemetry payloads for the date`,
+        );
+        const tPLs =
+          await this.telemetryPayloadService.findLatestTPLForATimePeriod(
+            findTPLDTOs,
+            startOfDay(inputDate).valueOf(),
+            endOfDay(inputDate).valueOf(),
+          );
+        return new TelemetryPayloadsRepo(tPLs).getCTPLDTOV5(
+          metricsDisplaysByPK,
+          vDNameByVDID,
+        );
+      }
+    } catch (error) {
+      const errMsg = getTryCatchErrorStr(error);
+      this.logger.error(`${fnName} : ${errMsg}`);
+      throw new Error(errMsg);
+    }
+  }
 
 
   private t = 'sir'

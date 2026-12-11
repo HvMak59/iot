@@ -1,6 +1,7 @@
 import _ from 'lodash';
 import { AssetCurrentPerformanceSource } from './asset-current-performance-source.entity';
 import { FindCurrentTelemetryDto } from 'src/current-telemetry-payload/dto/find-current-telemetry.dto';
+import { MetricsDisplay } from 'src/utils/commonModels/metrics-display.entity';
 
 export class AssetCurrentPerformanceSourceRepo {
   constructor(
@@ -24,6 +25,35 @@ export class AssetCurrentPerformanceSourceRepo {
 
   getACPSKeys() {
     return Object.keys(this.getACPSsByPK());
+  }
+
+  getMetricsDisplaysByPK(): [Map<string, MetricsDisplay>, Map<string, string>] {
+    const metricsDisplaysByPK: Map<string, MetricsDisplay> = new Map<
+      string,
+      MetricsDisplay
+    >();
+    const vDNameByVDId: Map<string, string> = new Map();
+    for (const acps of this.assetCurrentPerformanceSources) {
+      const acpsObj = new AssetCurrentPerformanceSource(acps);
+      if (acpsObj.virtualDeviceId) {
+        vDNameByVDId.set(
+          acpsObj.virtualDeviceId,
+          acpsObj.virtualDevice?.name ?? acpsObj.virtualDeviceId,
+        );
+      }
+
+      const metricsDisplay = new MetricsDisplay({
+        assetId: acpsObj.assetId,
+        virtualDeviceId: acpsObj.virtualDeviceId,
+        metricsAttributeId: acpsObj.metricsAttributeId,
+        displayName: acpsObj.assetTypeCurrentPerformanceSource.label,
+        displayPriority:
+          acpsObj.assetTypeCurrentPerformanceSource.displayPriority,
+        displayOrder: acpsObj.assetTypeCurrentPerformanceSource?.displayOrder,
+      });
+      metricsDisplaysByPK.set(acpsObj.getKey(), metricsDisplay);
+    }
+    return [metricsDisplaysByPK, vDNameByVDId];
   }
 
   getFindCTPLDTOs() {

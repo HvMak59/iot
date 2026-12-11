@@ -114,6 +114,45 @@ export class OrgService {
     }
   }
 
+
+  async findAncestorOrgIds(orgId: string): Promise<string[]> {
+    const org = await this.repo.findOneBy({
+      id: orgId,
+    });
+
+    if (!org) {
+      return [];
+    }
+
+    const ancestors = await this.repo.findAncestors(org);
+
+    return [
+      ...new Set([
+        orgId,
+        ...ancestors.map((ancestor) => ancestor.id),
+      ]),
+    ];
+  }
+
+  async getDescendentsWithParent(org: Org) {
+      /* const org = await this.repo.findOne({
+        select: {
+          id: true,
+        },
+        where: { id: orgId },
+      });
+  
+      if (!org) {
+        throw new Error(`${NO_RECORD} : Org id : ${orgId} not found`);
+      } else  */ {
+      const descendants = await this.repo.findDescendants(org);
+
+      const descendantOrgs = [org, ...descendants];
+
+      return descendantOrgs.map((o) => o.id);
+    }
+  }
+
   async getParentHierarchy(
     orgId: string,
   ) {

@@ -1,4 +1,4 @@
-import { SseService } from "src/sse/sse.service";
+// import { SseService } from "src/sse/sse.service";
 import { CurrentTelemetryPayloadService } from "../current-telemetry-payload/current-telemetry-payload.service";
 import { Injectable } from "@nestjs/common";
 import { OnEvent } from "@nestjs/event-emitter";
@@ -19,7 +19,7 @@ export class TelemetryEventsListener {
     private readonly logger = winstonServerLogger(TelemetryEventsListener.name);
 
     constructor(
-        private readonly telemetrySseService: SseService,
+        // private readonly telemetrySseService: SseService,
         private readonly aCPSService: AssetCurrentPerformanceSourceService,
         private readonly currentTelemetryPayloadService: CurrentTelemetryPayloadService,
         private readonly deviceTypeMetricsAttributeService: DeviceTypeMetricsAttributeService,
@@ -82,86 +82,86 @@ export class TelemetryEventsListener {
     // }
 
     private myWorking = '30-jun';
-    @OnEvent('telemetry.inserted')
-    async handleTelemetryInserted(payloads: CurrentTelemetryPayload[]) {
-        const fnName = this.handleTelemetryInserted.name;
-        if (!payloads || payloads.length === 0) return;
+    // // @OnEvent('telemetry.inserted')
+    // async handleTelemetryInserted(payloads: CurrentTelemetryPayload[]) {
+    //     const fnName = this.handleTelemetryInserted.name;
+    //     if (!payloads || payloads.length === 0) return;
 
-        const assetIds = _.uniq(payloads.map(p => p.assetId).filter(Boolean));
+    //     const assetIds = _.uniq(payloads.map(p => p.assetId).filter(Boolean));
 
-        for (const assetId of assetIds) {
-            const aCPSs = await this.aCPSService.findByAssetID(assetId!);
+    //     for (const assetId of assetIds) {
+    //         const aCPSs = await this.aCPSService.findByAssetID(assetId!);
 
-            if (_.isNil(aCPSs) || aCPSs.length === 0) {
-                this.logger.warn(`${fnName} No ACPS found for asset ${assetId}, skipping`);
-                continue;
-            }
+    //         if (_.isNil(aCPSs) || aCPSs.length === 0) {
+    //             this.logger.warn(`${fnName} No ACPS found for asset ${assetId}, skipping`);
+    //             continue;
+    //         }
 
-            this.logger.debug(`${fnName} Found ${aCPSs.length} ACPS for asset ${assetId}`);
+    //         this.logger.debug(`${fnName} Found ${aCPSs.length} ACPS for asset ${assetId}`);
 
-            const aCPSByKey = new Map<string, AssetCurrentPerformanceSource>();
-            const deviceTypeIDSet = new Set<string>();
-            // 
-            for (const aCPS of aCPSs) {
-                console.log("in acps loop");
-                const aCPSObj = new AssetCurrentPerformanceSource(aCPS);
-                aCPSByKey.set(aCPSObj.getKey(), aCPSObj);
-                if (aCPSObj.virtualDevice?.deviceTypeId) {
-                    deviceTypeIDSet.add(aCPSObj.virtualDevice.deviceTypeId);
-                }
-            }
+    //         const aCPSByKey = new Map<string, AssetCurrentPerformanceSource>();
+    //         const deviceTypeIDSet = new Set<string>();
+    //         // 
+    //         for (const aCPS of aCPSs) {
+    //             console.log("in acps loop");
+    //             const aCPSObj = new AssetCurrentPerformanceSource(aCPS);
+    //             aCPSByKey.set(aCPSObj.getKey(), aCPSObj);
+    //             if (aCPSObj.virtualDevice?.deviceTypeId) {
+    //                 deviceTypeIDSet.add(aCPSObj.virtualDevice.deviceTypeId);
+    //             }
+    //         }
 
-            let dTMAByKey: { [key: string]: DeviceTypeMetricsAttribute[] } = {};
-            if (deviceTypeIDSet.size > 0) {
-                dTMAByKey = await this.deviceTypeMetricsAttributeService.dTMAsByByKey(
-                    { csvDeviceTypeIDs: [...deviceTypeIDSet].join(',') },
-                    false,
-                    true,
-                );
-            }
-            const aCPSRepo = new AssetCurrentPerformanceSourceRepo(aCPSs);
-            const findCTPLDTOs = aCPSRepo.getFindCTPLDTOs();
-            const cTPLs = await this.currentTelemetryPayloadService.findByMultipleConditions(findCTPLDTOs);
+    //         let dTMAByKey: { [key: string]: DeviceTypeMetricsAttribute[] } = {};
+    //         if (deviceTypeIDSet.size > 0) {
+    //             dTMAByKey = await this.deviceTypeMetricsAttributeService.dTMAsByByKey(
+    //                 { csvDeviceTypeIDs: [...deviceTypeIDSet].join(',') },
+    //                 false,
+    //                 true,
+    //             );
+    //         }
+    //         const aCPSRepo = new AssetCurrentPerformanceSourceRepo(aCPSs);
+    //         const findCTPLDTOs = aCPSRepo.getFindCTPLDTOs();
+    //         const cTPLs = await this.currentTelemetryPayloadService.findByMultipleConditions(findCTPLDTOs);
 
-            const cTPLsByVD = _.groupBy(cTPLs, (c) => c.virtualDeviceId);
+    //         const cTPLsByVD = _.groupBy(cTPLs, (c) => c.virtualDeviceId);
 
-            for (const [virtualDeviceId, vdCTPLs] of Object.entries(cTPLsByVD)) {
+    //         for (const [virtualDeviceId, vdCTPLs] of Object.entries(cTPLsByVD)) {
 
-                if (!this.telemetrySseService.hasStream(assetId!, virtualDeviceId)) {
-                    this.logger.error(`No stream found for virtualDevice: ${virtualDeviceId}`);
-                    continue;
-                }
+    //             if (!this.telemetrySseService.hasStream(assetId!, virtualDeviceId)) {
+    //                 this.logger.error(`No stream found for virtualDevice: ${virtualDeviceId}`);
+    //                 continue;
+    //             }
 
-                const vdACPSByKey = new Map<string, AssetCurrentPerformanceSource>();
-                for (const [k, v] of aCPSByKey.entries()) {
-                    if (v.virtualDeviceId === virtualDeviceId) {
-                        vdACPSByKey.set(k, v);
-                    }
-                }
+    //             const vdACPSByKey = new Map<string, AssetCurrentPerformanceSource>();
+    //             for (const [k, v] of aCPSByKey.entries()) {
+    //                 if (v.virtualDeviceId === virtualDeviceId) {
+    //                     vdACPSByKey.set(k, v);
+    //                 }
+    //             }
 
-                // const vdMessage = {
-                //     data: getTPLV3DTO(vdCTPLs, vdACPSByKey, CurrentTelemetryPayload, dTMAByKey),
-                // };
+    //             // const vdMessage = {
+    //             //     data: getTPLV3DTO(vdCTPLs, vdACPSByKey, CurrentTelemetryPayload, dTMAByKey),
+    //             // };
 
-                // this.telemetrySseService.publish(assetId!, vdMessage, virtualDeviceId);
-            }
+    //             // this.telemetrySseService.publish(assetId!, vdMessage, virtualDeviceId);
+    //         }
 
-            if (this.telemetrySseService.hasStream(assetId!)) {
-                // const message = { data: getTPLV3DTO(cTPLs, aCPSByKey, CurrentTelemetryPayload, dTMAByKey) };
-                // this.telemetrySseService.publish(assetId!, message);
-            }
-            else {
-                this.logger.error(`No stream found for assetId: ${assetId}`);
-            }
+    //         if (this.telemetrySseService.hasStream(assetId!)) {
+    //             // const message = { data: getTPLV3DTO(cTPLs, aCPSByKey, CurrentTelemetryPayload, dTMAByKey) };
+    //             // this.telemetrySseService.publish(assetId!, message);
+    //         }
+    //         else {
+    //             this.logger.error(`No stream found for assetId: ${assetId}`);
+    //         }
 
-            // const message = {
-            //     data: getTPLV3DTO(cTPLs, aCPSByKey, CurrentTelemetryPayload, dTMAByKey),
-            // };
+    //         // const message = {
+    //         //     data: getTPLV3DTO(cTPLs, aCPSByKey, CurrentTelemetryPayload, dTMAByKey),
+    //         // };
 
-            // // console.log("Asset", assetId);
-            // this.telemetrySseService.publish(assetId!, message);
-        }
-    }
+    //         // // console.log("Asset", assetId);
+    //         // this.telemetrySseService.publish(assetId!, message);
+    //     }
+    // }
 
 
     private june30 = 'testingPending'

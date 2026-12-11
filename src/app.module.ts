@@ -1678,3 +1678,128 @@ export class AppModule { }
 
 
 
+
+
+
+
+
+
+// My code 
+// [
+//   {
+//     "telemetryDevice": {
+//       "assetId": "Mahila17",
+//       "virtualDeviceId": "Mahila17:VFD1",
+//       "id": "Hermes Technologies:VFD:SPC 3025-2-5-6(M):Z2607Y56019",
+//       "displayNumber": 0
+//     },
+//     "metricsWithDisplayProperties": [
+//       {
+//         "metric": {
+//           "metricsAttributeId": "dc_c",
+//           "measure": "50",
+//           "unit": "kWh",
+//           "frequency": 0,
+//           "txnCaptureTime": 1796875515000,
+//           "txnCapturePeriod": 1796875515000,
+//           "isCalculated": false
+//         },
+//         "telemetryDisplayProperty": {
+//           "metricsAttributeId": "dc_c",
+//           "frequency": 0,
+//           "displayName": "Energy",
+//           "displayPriority": 1,
+//           "displayOrder": 1,
+//           "unit": "kWh"
+//         }
+//       }
+//     ]
+//   },
+//   {
+//     "telemetryDevice": {
+//       "assetId": "Mahila17",
+//       "virtualDeviceId": "Mahila17:EM1",
+//       "id": "EnergyMeter:EnergyMeter:EnergyMeterV1:EMMahilaj17",
+//       "displayNumber": 0
+//     },
+//     "metricsWithDisplayProperties": [
+//       {
+//         "metric": {
+//           "metricsAttributeId": "energy",
+//           "measure": "100.50",
+//           "unit": "kWh",
+//           "frequency": 0,
+//           "txnCaptureTime": 1796875516000,
+//           "txnCapturePeriod": 1796875516000,
+//           "isCalculated": false
+//         },
+//         "telemetryDisplayProperty": {
+//           "metricsAttributeId": "energy",
+//           "frequency": 0,
+//           "displayName": "dc",
+//           "displayPriority": 1,
+//           "displayOrder": 1,
+//           "unit": "kWh"
+//         }
+//       }
+//     ]
+//   }
+// ]
+
+
+
+
+
+// Sir code 
+// [
+//   {
+//     "telemetryDevice":{
+//       "assetId":"Mahila17",
+//       "virtualDeviceId":"Mahila17:VFD1",
+//       "name":"VFD1",
+//       "displayOrder":0
+//     },
+//     "metricsWithDisplayProperties":[
+//       {
+//         "metric":{
+//           "metricsAttributeId":"Motor_Voltage",
+//           "measure":"378",
+//           "unit":"V",
+//           "frequency":0,
+//           "txnCaptureTime":1796729447000,
+//           "txnCapturePeriod":1796729447000
+//         },
+//         "telemetryDisplayProperty":{
+//           "metricsAttributeId":"Motor_Voltage",
+//           "frequency":0,
+//           "displayName":"Motor Voltage",
+//           "displayPriority":1,
+//           "displayOrder":6,
+//           "unit":"V"
+//         }
+//       }
+//     ]
+//   }
+// ]
+
+
+
+// CREATE INDEX CONCURRENTLY idx_tpl_asset_vd_metric_time
+// ON public.telemetry_payload
+//   ("assetId", "virtualDeviceId", "metricMetricsattributeid", "metricTxncapturetime");
+
+// @Entity()
+// @Index(
+//   'idx_tpl_asset_vd_metric_time', // same name as the index you already built
+//   ['assetId', 'virtualDeviceId', 'metric.metricsAttributeId', 'metric.txnCaptureTime'],
+// )
+// export class TelemetryPayload {
+//   // ...
+// }
+
+
+
+// Firebase 
+// on subscribe we have to subscribe for one org only 
+// on alert we have to send alert to org and its ancestors 
+

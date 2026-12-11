@@ -32,15 +32,15 @@ export class TelemetryPayloadsRepo {
   // );
   // }
 
-  getCTPLDTOV3(
-    options: TelemetryPayloadOptions,
-  ): TelemetryPayloadV3DTO[] {
-    return getTPLV3DTO<TelemetryPayload>(
-      this.telemetryPayloads as TelemetryPayload[],
-      TelemetryPayload,
-      options,
-    );
-  }
+  // getCTPLDTOV3(
+  //   options: TelemetryPayloadOptions,
+  // ): TelemetryPayloadV3DTO[] {
+  //   return getTPLV3DTO<TelemetryPayload>(
+  //     this.telemetryPayloads as TelemetryPayload[],
+  //     TelemetryPayload,
+  //     options,
+  //   );
+  // }
 
   getCTPLDTOV3ForDevice(
     findDTMAByKey: _.Dictionary<DeviceTypeMetricsAttribute[]>,

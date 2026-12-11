@@ -41,6 +41,9 @@ import { VirtualDeviceGroupService } from 'src/virtual-device-group/virtual-devi
 import { GroupMetricsAttributeAggregationService } from 'src/group-metrics-attribute-aggregation/group-metrics-attribute-aggregation.service';
 import { PeriodTelemetryPayloadAudit } from 'src/period-telemetry-payload-audit/entities/period-telemetry-payload-audit.entity';
 import { CreateVirtualDeviceDto } from './dto/create-virtual-device.dto';
+import { MetricsDisplay } from 'src/utils/commonModels/metrics-display.entity';
+import { FindDeviceTypeDto } from 'src/device-type/dto/find-device-type.dto';
+import { FindDeviceTypeMetricsAttributeDto } from 'src/device-type-metrics-attribute/dto/find-device-type-metrics-attribute.dto';
 // import { DeviceService } from 'src/device/device.service';
 // import { Device } from 'src/device/entities/device.entity';
 // import { DeviceModel } from 'src/device-model/entities/device-model.entity';
@@ -598,6 +601,92 @@ export class VirtualDeviceService {
   //   });
   //   return parent?.children ?? [];
   // }
+
+  async metricsDisplays(
+    findVirtualDeviceDTOs: FindVirtualDeviceDto[],
+  ): Promise<
+    [
+      Map<string, string>,
+      Map<string, Map<string, MetricsDisplay>>,
+      Map<string, string>,
+    ]
+  > {
+    const fnName = this.metricsDisplays.name;
+
+    this.logger.debug(
+      fnName +
+      KEY_SEPARATOR +
+      'Input : ' +
+      JSON.stringify([...findVirtualDeviceDTOs]),
+    );
+    const findDeviceTypeMetricsAttribute: FindDeviceTypeMetricsAttributeDto = {
+      displayOrder: Not(IsNull()),
+    };
+    const findDeviceType: FindDeviceTypeDto = {
+      deviceTypeMetricsAttributes: findDeviceTypeMetricsAttribute,
+    };
+    for (const findVirtualDeviceDTO of findVirtualDeviceDTOs) {
+      findVirtualDeviceDTO.deviceType = findDeviceType;
+    }
+    const virtualDevices = await this.repo.find({
+      where: findVirtualDeviceDTOs,
+      relations: {
+        deviceType: {
+          deviceTypeMetricsAttributes: {
+            metricsAttribute: true,
+          },
+        },
+      },
+      order: {
+        displayOrder: 'ASC',
+        deviceType: { deviceTypeMetricsAttributes: { displayOrder: 'ASC' } },
+      },
+    });
+    /* const dTMAs: DeviceTypeMetricsAttribute[] = [];
+    for (const virtualDevice of virtualDevices) {
+      if (virtualDevice.deviceType?.deviceTypeMetricsAttributes) {
+        dTMAs.push(...virtualDevice.deviceType.deviceTypeMetricsAttributes);
+      }
+    }
+    return dTMAs; */
+    const deviceTypeByVDs: Map<string, string> = new Map<string, string>();
+    const metricsDisplaysByDeviceType: Map<
+      string,
+      Map<string, MetricsDisplay>
+    > = new Map<string, Map<string, MetricsDisplay>>();
+    const vDNameByVDID: Map<string, string> = new Map<string, string>();
+    for (const virtualDevice of virtualDevices) {
+      const vdObj = new VirtualDevice(virtualDevice);
+      const deviceTypeID = virtualDevice.deviceTypeId;
+      vDNameByVDID.set(vdObj.id, vdObj.name);
+      deviceTypeByVDs.set(vdObj.assetIDAndVDID, deviceTypeID!);
+      const metricsDisplaysByPK: Map<string, MetricsDisplay> = new Map<
+        string,
+        MetricsDisplay
+      >();
+
+      for (const dTMA of virtualDevice.deviceType
+        ?.deviceTypeMetricsAttributes ?? []) {
+        const metricsDisplay = new MetricsDisplay({
+          assetId: vdObj.assetId,
+          virtualDeviceId: vdObj.id,
+          metricsAttributeId: dTMA.metricsAttributeId,
+          displayOrder: dTMA.displayOrder,
+          displayName: dTMA.metricsAttribute.description,
+        });
+        metricsDisplaysByPK.set(
+          metricsDisplay.assetId +
+          KEY_SEPARATOR +
+          metricsDisplay.virtualDeviceId +
+          KEY_SEPARATOR +
+          metricsDisplay.metricsAttributeId,
+          metricsDisplay,
+        );
+      }
+      metricsDisplaysByDeviceType.set(deviceTypeID!, metricsDisplaysByPK);
+    }
+    return [deviceTypeByVDs, metricsDisplaysByDeviceType, vDNameByVDID];
+  }
 
 
   async create(createVirtualDeviceDto: CreateVirtualDeviceDto, token: string) {

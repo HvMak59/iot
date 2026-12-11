@@ -7,6 +7,7 @@ import { join } from 'path';
 import { NestExpressApplication } from '@nestjs/platform-express';
 import { WsAdapter } from '@nestjs/platform-ws';
 import 'tsconfig-paths/register';
+import { DateToEpochInterceptor } from './iot-server/interceptors/date-to-epoch.interceptor';
 
 async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
@@ -32,6 +33,10 @@ async function bootstrap() {
         enableImplicitConversion: true,
       },
     }),
+  );
+
+  app.useGlobalInterceptors(
+    new DateToEpochInterceptor(),
   );
 
   app.useWebSocketAdapter(new WsAdapter(app));

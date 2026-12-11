@@ -1,0 +1,534 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>FCM topic tester</title>
+    <style>
+        :root {
+            --bg: #f4f6f5;
+            --panel: #ffffff;
+            --ink: #18211e;
+            --muted: #62706a;
+            --line: #dbe2df;
+            --accent: #0f766e;
+            --accent-ink: #ffffff;
+            --ok: #157f3b;
+            --bad: #b42318;
+            --warn: #a4580b;
+            --chip: #e8efec;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg: #101513;
+                --panel: #181f1c;
+                --ink: #e7eeeb;
+                --muted: #8f9e97;
+                --line: #28332f;
+                --accent: #2dd4bf;
+                --accent-ink: #04201c;
+                --ok: #4ade80;
+                --bad: #f87171;
+                --warn: #fbbf24;
+                --chip: #232d29;
+            }
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--ink);
+            font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+        }
+
+        header {
+            padding: 20px 24px 0;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            margin: 0 0 4px;
+            font-size: 1.35rem;
+        }
+
+        header p {
+            margin: 0;
+            color: var(--muted);
+        }
+
+        main {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px 24px 48px;
+            display: grid;
+            grid-template-columns: 380px 1fr;
+            gap: 20px;
+            align-items: start;
+        }
+
+        @media (max-width: 860px) {
+            main {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        section {
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            padding: 16px;
+        }
+
+        section+section {
+            margin-top: 16px;
+        }
+
+        h2 {
+            margin: 0 0 12px;
+            font-size: 1rem;
+        }
+
+        label {
+            display: block;
+            font-size: .85rem;
+            color: var(--muted);
+            margin: 10px 0 3px;
+        }
+
+        input {
+            width: 100%;
+            padding: 8px 10px;
+            border: 1px solid var(--line);
+            border-radius: 6px;
+            background: var(--bg);
+            color: var(--ink);
+            font: 13px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        }
+
+        input:focus-visible,
+        button:focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 1px;
+        }
+
+        .row {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: 12px;
+        }
+
+        button {
+            padding: 8px 14px;
+            border-radius: 6px;
+            border: 1px solid var(--accent);
+            background: var(--accent);
+            color: var(--accent-ink);
+            font: inherit;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        button.ghost {
+            background: transparent;
+            color: var(--accent);
+        }
+
+        button:disabled {
+            opacity: .45;
+            cursor: not-allowed;
+        }
+
+        .status {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 12px;
+        }
+
+        .chip {
+            background: var(--chip);
+            border-radius: 999px;
+            padding: 2px 10px;
+            font-size: .8rem;
+            color: var(--muted);
+        }
+
+        .chip.ok {
+            color: var(--ok);
+        }
+
+        .chip.bad {
+            color: var(--bad);
+        }
+
+        .idbox {
+            margin-top: 10px;
+            font: 12px ui-monospace, Menlo, Consolas, monospace;
+            word-break: break-all;
+            color: var(--muted);
+        }
+
+        .feed-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .feed-head h2 {
+            margin: 0;
+        }
+
+        .empty {
+            color: var(--muted);
+            padding: 18px 0;
+        }
+
+        .alert {
+            border: 1px solid var(--line);
+            border-left: 4px solid var(--accent);
+            border-radius: 8px;
+            padding: 10px 12px;
+            margin-bottom: 10px;
+        }
+
+        .alert.closed {
+            border-left-color: var(--ok);
+        }
+
+        .alert .top {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            font-weight: 600;
+        }
+
+        .alert .meta {
+            margin-top: 4px;
+            font: 12px ui-monospace, Menlo, Consolas, monospace;
+            color: var(--muted);
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+            gap: 2px 14px;
+        }
+
+        .note {
+            border: 1px dashed var(--line);
+            border-radius: 8px;
+            padding: 8px 12px;
+            margin-bottom: 10px;
+        }
+
+        .note small {
+            color: var(--muted);
+        }
+
+        #log {
+            margin: 0;
+            max-height: 260px;
+            overflow: auto;
+            font: 12px/1.45 ui-monospace, Menlo, Consolas, monospace;
+            white-space: pre-wrap;
+            word-break: break-word;
+            color: var(--muted);
+        }
+
+        #log .err {
+            color: var(--bad);
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <h1>FCM topic tester</h1>
+        <p>Subscribe this browser to an org topic through your backend, then create an alert and watch it arrive.</p>
+    </header>
+
+    <main>
+        <div>
+            <section>
+                <h2>1. Settings</h2>
+                <label for="backend">Backend URL</label>
+                <input id="backend" value="http://localhost:3000" autocomplete="off">
+                <label for="orgId">Org ID (topic to subscribe to)</label>
+                <input id="orgId" autocomplete="off" placeholder="e.g. the org id, or an ascendant's id">
+                <label for="apiKey">Firebase web app: apiKey</label>
+                <input id="apiKey" autocomplete="off">
+                <label for="projectId">projectId (must match your backend's project)</label>
+                <input id="projectId" autocomplete="off">
+                <label for="senderId">messagingSenderId</label>
+                <input id="senderId" autocomplete="off">
+                <label for="appId">appId</label>
+                <input id="appId" autocomplete="off">
+                <label for="vapid">Web Push certificate key (VAPID)</label>
+                <input id="vapid" autocomplete="off">
+            </section>
+
+            <section>
+                <h2>2. Connect</h2>
+                <div class="row">
+                    <button id="btnEnable">Enable notifications</button>
+                    <button id="btnSub" class="ghost" disabled>Subscribe to org</button>
+                    <button id="btnUnsub" class="ghost" disabled>Unsubscribe</button>
+                </div>
+                <div class="status">
+                    <span class="chip" id="stPerm">permission: unknown</span>
+                    <span class="chip" id="stId">no registration ID</span>
+                    <span class="chip" id="stSub">not subscribed</span>
+                </div>
+                <div class="idbox" id="idbox"></div>
+            </section>
+
+            <section>
+                <h2>3. Create an alert</h2>
+                <p style="margin:0;color:var(--muted)">Create an alert in your DB. Your listener sends it to the org
+                    topic and it shows up on the right.</p>
+            </section>
+        </div>
+
+        <div>
+            <section>
+                <div class="feed-head">
+                    <h2>Received alerts <span class="chip" id="cntAlerts">0</span></h2>
+                    <button class="ghost" id="btnClear">Clear</button>
+                </div>
+                <div id="alerts">
+                    <div class="empty">Nothing yet. Subscribe, then create an alert.</div>
+                </div>
+            </section>
+
+            <section>
+                <h2>Notifications <span class="chip" id="cntNotes">0</span></h2>
+                <div id="notes">
+                    <div class="empty">Notification-style messages show up here.</div>
+                </div>
+            </section>
+
+            <section>
+                <h2>Raw log</h2>
+                <pre id="log"></pre>
+            </section>
+        </div>
+    </main>
+
+    <script type="module">
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
+        import { getMessaging, getToken, onMessage } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging.js';
+
+        const $ = (id) => document.getElementById(id);
+        const FIELDS = ['backend', 'orgId', 'apiKey', 'projectId', 'senderId', 'appId', 'vapid'];
+
+        // Remember settings between reloads
+        for (const f of FIELDS) {
+            const saved = localStorage.getItem('fcmtest.' + f);
+            if (saved) $(f).value = saved;
+            $(f).addEventListener('input', () => localStorage.setItem('fcmtest.' + f, $(f).value.trim()));
+        }
+
+        let messaging = null;
+        let registrationId = null;
+        let alertCount = 0;
+        let noteCount = 0;
+
+        const val = (id) => $(id).value.trim();
+        const setChip = (id, text, cls = '') => { const el = $(id); el.textContent = text; el.className = 'chip ' + cls; };
+
+        function log(text, isErr = false, obj) {
+            const line = document.createElement('div');
+            if (isErr) line.className = 'err';
+            line.textContent = `${new Date().toLocaleTimeString()}  ${text}` + (obj ? '\n' + JSON.stringify(obj, null, 2) : '');
+            $('log').prepend(line);
+        }
+
+        async function api(path, body, method = 'POST') {
+            const res = await fetch(val('backend').replace(/\/$/, '') + path, {
+                method,
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(body),
+            });
+            const text = await res.text();
+            if (!res.ok) throw new Error(`${res.status} ${text}`);
+            return text ? JSON.parse(text) : {};
+        }
+
+        function fmtTime(v) {
+            if (!v) return '-';
+            const d = new Date(v);
+            return isNaN(d) ? String(v) : d.toLocaleString();
+        }
+
+        function clearEmpty(container) {
+            const empty = container.querySelector('.empty');
+            if (empty) empty.remove();
+        }
+
+        function addAlert(a, source) {
+            clearEmpty($('alerts'));
+            const closed = !!a.closeDateTime;
+            const card = document.createElement('div');
+            card.className = 'alert' + (closed ? ' closed' : '');
+
+            const top = document.createElement('div');
+            top.className = 'top';
+            const title = document.createElement('span');
+            title.textContent = a.message || a.alertId || a.id || '(no message)';
+            const state = document.createElement('span');
+            state.textContent = closed ? 'closed' : 'created';
+            top.append(title, state);
+
+            const meta = document.createElement('div');
+            meta.className = 'meta';
+            const rows = [
+                ['asset', a.assetId], ['org', a.asset && a.asset.orgId], ['device', a.deviceId],
+                ['virtual device', a.virtualDeviceId], ['alert id', a.alertId],
+                ['opened', fmtTime(a.openDateTime)], ['closed', fmtTime(a.closeDateTime)],
+                ['received', new Date().toLocaleTimeString() + ' (' + source + ')'],
+            ];
+            for (const [k, v] of rows) {
+                const s = document.createElement('span');
+                s.textContent = `${k}: ${v ?? '-'}`;
+                meta.append(s);
+            }
+            card.append(top, meta);
+            $('alerts').prepend(card);
+            $('cntAlerts').textContent = ++alertCount;
+        }
+
+        function addNote(n, source) {
+            clearEmpty($('notes'));
+            const box = document.createElement('div');
+            box.className = 'note';
+            const body = document.createElement('div');
+            body.textContent = (n.title ? n.title + ': ' : '') + (n.body || '');
+            const small = document.createElement('small');
+            small.textContent = new Date().toLocaleTimeString() + ' (' + source + ')';
+            box.append(body, small);
+            $('notes').prepend(box);
+            $('cntNotes').textContent = ++noteCount;
+        }
+
+        function render(payload, source) {
+            log(`${source} message received`, false, payload);
+            if (payload.notification && (payload.notification.body || payload.notification.title)) {
+                addNote(payload.notification, source);
+            }
+            if (payload.data && payload.data.alerts) {
+                try {
+                    const alerts = JSON.parse(payload.data.alerts);
+                    (Array.isArray(alerts) ? alerts : [alerts]).forEach((a) => addAlert(a, source));
+                } catch (e) {
+                    log('Could not parse data.alerts: ' + e.message, true);
+                }
+            }
+        }
+
+        function setBusy(btn, busy) { btn.disabled = busy; }
+
+        $('btnEnable').addEventListener('click', async () => {
+            const btn = $('btnEnable');
+            setBusy(btn, true);
+            try {
+                const cfg = {
+                    apiKey: val('apiKey'), projectId: val('projectId'),
+                    messagingSenderId: val('senderId'), appId: val('appId'),
+                    authDomain: val('projectId') + '.firebaseapp.com',
+                };
+                if (!cfg.apiKey || !cfg.projectId || !cfg.messagingSenderId || !cfg.appId || !val('vapid')) {
+                    throw new Error('Fill in all Firebase settings and the VAPID key first.');
+                }
+                if (!('serviceWorker' in navigator) || !('Notification' in window)) {
+                    throw new Error('This browser has no service worker / notification support.');
+                }
+                if (location.protocol === 'file:') {
+                    throw new Error('Open this page through http://localhost, not as a file.');
+                }
+
+                const perm = await Notification.requestPermission();
+                setChip('stPerm', 'permission: ' + perm, perm === 'granted' ? 'ok' : 'bad');
+                if (perm !== 'granted') throw new Error('Notification permission is ' + perm);
+
+                if (!messaging) {
+                    messaging = getMessaging(initializeApp(cfg));
+                    onMessage(messaging, (payload) => render(payload, 'foreground'));
+                    navigator.serviceWorker.addEventListener('message', (e) => {
+                        if (e.data && e.data.type === 'FCM_BG') render(e.data.payload, 'background');
+                    });
+                }
+
+                const reg = await navigator.serviceWorker.register(
+                    './firebase-messaging-sw.js?config=' + encodeURIComponent(JSON.stringify(cfg)),
+                );
+                await navigator.serviceWorker.ready;
+
+                registrationId = await getToken(messaging, { vapidKey: val('vapid'), serviceWorkerRegistration: reg });
+                if (!registrationId) throw new Error('No registration ID returned.');
+
+                setChip('stId', 'registration ID ready', 'ok');
+                $('idbox').textContent = registrationId;
+                $('btnSub').disabled = false;
+                log('Got registration ID');
+            } catch (e) {
+                log('Enable failed: ' + e.message, true);
+                setChip('stId', 'no registration ID', 'bad');
+            } finally {
+                setBusy(btn, false);
+            }
+        });
+
+        $('btnSub').addEventListener('click', async () => {
+            const btn = $('btnSub');
+            setBusy(btn, true);
+            try {
+                if (!val('orgId')) throw new Error('Enter an org ID first.');
+                await api('/firebase/subscribe', { fid: registrationId, orgId: val('orgId') });
+                setChip('stSub', 'subscribed to ' + val('orgId'), 'ok');
+                $('btnUnsub').disabled = false;
+                log('Subscribed to topic ' + val('orgId'));
+            } catch (e) {
+                log('Subscribe failed: ' + e.message, true);
+                setChip('stSub', 'subscribe failed', 'bad');
+            } finally {
+                setBusy(btn, false);
+            }
+        });
+
+        $('btnUnsub').addEventListener('click', async () => {
+            const btn = $('btnUnsub');
+            setBusy(btn, true);
+            try {
+                await api('/firebase/unsubscribe', { fid: registrationId, orgId: val('orgId') }, 'DELETE');
+                setChip('stSub', 'not subscribed');
+                log('Unsubscribed from topic ' + val('orgId'));
+            } catch (e) {
+                log('Unsubscribe failed: ' + e.message, true);
+            } finally {
+                setBusy(btn, false);
+            }
+        });
+
+        $('btnClear').addEventListener('click', () => {
+            $('alerts').innerHTML = '<div class="empty">Nothing yet. Subscribe, then create an alert.</div>';
+            $('notes').innerHTML = '<div class="empty">Notification-style messages show up here.</div>';
+            $('log').textContent = '';
+            alertCount = noteCount = 0;
+            $('cntAlerts').textContent = '0';
+            $('cntNotes').textContent = '0';
+        });
+
+        if ('Notification' in window) {
+            const p = Notification.permission;
+            setChip('stPerm', 'permission: ' + p, p === 'granted' ? 'ok' : p === 'denied' ? 'bad' : '');
+        }
+    </script>
+</body>
+
+</html>

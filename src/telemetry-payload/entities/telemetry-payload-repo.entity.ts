@@ -11,8 +11,9 @@ import { AssetCurrentPerformanceSource } from 'src/asset-current-performance-sou
 import { CurrentTelemetryPayload } from 'src/current-telemetry-payload/entities/current-telemetry-payload.entity';
 import { TelemetryPayloadV3DTO } from 'src/iot-server/dto/telemetry-payload-v3.dto';
 import { DeviceTypeMetricsAttribute } from 'src/device-type-metrics-attribute/entities/device-type-metrics-attribute.entity';
-import { getMetricDTO, getTPLV3DTO } from 'src/utils/others';
+import { getMetricDTO, getTPLV3DTO, getTPLV5DTO } from 'src/utils/others';
 import { TelemetryDeviceWithMetrics } from '../dto/telemetry-device-with-metrics.dto';
+import { MetricsDisplay } from 'src/utils/commonModels/metrics-display.entity';
 // import { MetricsDisplay } from 'src/utils/commonModels/metrics-display.entity';
 
 export class TelemetryPayloadsRepo {
@@ -165,17 +166,17 @@ export class TelemetryPayloadsRepo {
   // );
   // }
 
-  // getCTPLDTOV5(
-  //   metricsDisplaysByPK: Map<string, MetricsDisplay>,
-  //   vDNameByVDID?: Map<string, string>,
-  // ): TelemetryPayloadV3DTO[] {
-  //   return getTPLV5DTO(
-  //     this.telemetryPayloads as TelemetryPayload[],
-  //     TelemetryPayload,
-  //     metricsDisplaysByPK,
-  //     vDNameByVDID,
-  //   );
-  // }
+  getCTPLDTOV5(
+    metricsDisplaysByPK: Map<string, MetricsDisplay>,
+    vDNameByVDID?: Map<string, string>,
+  ): TelemetryPayloadV3DTO[] {
+    return getTPLV5DTO(
+      this.telemetryPayloads as TelemetryPayload[],
+      TelemetryPayload,
+      metricsDisplaysByPK,
+      vDNameByVDID,
+    );
+  }
   /* this.telemetryPayloads.forEach((tp) => {
       const deviceID = tp.device.deviceID;
       if (tpByDeviceMap.has(deviceID)) {

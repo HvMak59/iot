@@ -580,71 +580,71 @@ export class TelemetryPayloadService {
   //     }
   //   }
 
-  //   async findManyMetricsAttribsForATimePeriod(
-  //     searchCriteria: FindTelemetryPayloadDto[],
-  //     startTime: number | string,
-  //     endTime: number | string,
-  //   ): Promise<TelemetryPayload[]> {
-  //     const fnName = this.findManyMetricsAttribsForATimePeriod.name;
-  //     this.logger.debug(`${fnName} : Input : ${JSON.stringify([...searchCriteria])}, ${startTime}, ${endTime}`);
-  //     const startTimeInt = convertpossibleStringTypeToInt(startTime);
-  //       const endTimeInt = convertpossibleStringTypeToInt(endTime);
-  //       const whereConditions : FindTelemetryPayloadDto[] = searchCriteria.map((payload) => {
-  //         this.logger.debug(`${fnName} : Processing payload : ${JSON.stringify(payload)}`);
-  //         const findMetricDTO: FindMetricDto = {
-  //           metricsAttributeId: payload.metricsAttributeId,
-  //           txnCaptureTime: Between(
-  //               new Date(startTimeInt),
-  //               new Date(endTimeInt),
-  //             )
-  //         };
-  //         this.logger.debug(`${fnName} : findMetricDTO : ${JSON.stringify(findMetricDTO)}`);
-  //         return {
-  //           assetId: payload.assetId,
-  //           virtualDeviceId: payload.virtualDeviceId ?? IsNull(),
-  //           metric: findMetricDTO,
-  //         };
-  //       });
+  async findManyMetricsAttribsForATimePeriod(
+    searchCriteria: FindTelemetryPayloadDto[],
+    startTime: number | string,
+    endTime: number | string,
+  ): Promise<TelemetryPayload[]> {
+    const fnName = this.findManyMetricsAttribsForATimePeriod.name;
+    this.logger.debug(`${fnName} : Input : ${JSON.stringify([...searchCriteria])}, ${startTime}, ${endTime}`);
+    const startTimeInt = convertpossibleStringTypeToInt(startTime);
+    const endTimeInt = convertpossibleStringTypeToInt(endTime);
+    const whereConditions: FindTelemetryPayloadDto[] = searchCriteria.map((payload) => {
+      this.logger.debug(`${fnName} : Processing payload : ${JSON.stringify(payload)}`);
+      const findMetricDTO: FindMetricDto = {
+        metricsAttributeId: payload.metricsAttributeId,
+        txnCaptureTime: Between(
+          new Date(startTimeInt),
+          new Date(endTimeInt),
+        )
+      };
+      this.logger.debug(`${fnName} : findMetricDTO : ${JSON.stringify(findMetricDTO)}`);
+      return {
+        assetId: payload.assetId,
+        virtualDeviceId: payload.virtualDeviceId ?? IsNull(),
+        metric: findMetricDTO,
+      };
+    });
 
-  //       this.logger.debug(
-  //         `findManyMetricsAttribsForATimePeriod : whereConditions : ${JSON.stringify(
-  //           [...whereConditions],
-  //         )}`,
-  //       );
+    this.logger.debug(
+      `findManyMetricsAttribsForATimePeriod : whereConditions : ${JSON.stringify(
+        [...whereConditions],
+      )}`,
+    );
 
-  //       return this.repo.find({
-  //         select: {
-  //           metric: {
-  //             measure: true,
-  //             metricsAttributeId: true,
-  //             frequency: true,
-  //             txnCaptureTime: true,
-  //             txnCapturePeriod: true,
-  //             unit: true,
-  //           },
-  //           virtualDeviceId: true,
-  //         },
-  //         where: whereConditions,
-  //         /* where: {
-  //           ...whereConditions,
-  //           metric: {
-  //             txnCapturePeriod: Between(
-  //               new Date(startTimeInt),
-  //               new Date(endTimeInt),
-  //             ),
-  //           },
-  //         }, */
-  //         order: {
-  //           assetId: 'ASC',
-  //           virtualDeviceId: 'ASC',
-  //           metric: {
-  //             metricsAttributeId: 'ASC',
-  //             txnCaptureTime: 'ASC',
-  //           },
-  //         },
-  //       });
+    return this.repo.find({
+      select: {
+        metric: {
+          measure: true,
+          metricsAttributeId: true,
+          frequency: true,
+          txnCaptureTime: true,
+          txnCapturePeriod: true,
+          unit: true,
+        },
+        virtualDeviceId: true,
+      },
+      where: whereConditions,
+      /* where: {
+        ...whereConditions,
+        metric: {
+          txnCapturePeriod: Between(
+            new Date(startTimeInt),
+            new Date(endTimeInt),
+          ),
+        },
+      }, */
+      order: {
+        assetId: 'ASC',
+        virtualDeviceId: 'ASC',
+        metric: {
+          metricsAttributeId: 'ASC',
+          txnCaptureTime: 'ASC',
+        },
+      },
+    });
 
-  //   }
+  }
 
   //   /* findWithInGivenTimeRange(
   //     searchCriteria: FindTelemetryPayloadsFromMultipleIDs,

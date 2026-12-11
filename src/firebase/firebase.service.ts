@@ -1,220 +1,202 @@
-// import { Injectable } from '@nestjs/common';
-
-// import { initializeApp, cert, } from 'firebase-admin/app';
-
-// import {
-//     getMessaging,
-//     MulticastMessage,
-// } from 'firebase-admin/messaging';
-// import path from 'path';
-
-// import { winstonServerLogger } from 'src/app_config/serverWinston.config';
-
-// @Injectable()
-// export class FirebaseService {
-//     private readonly logger = winstonServerLogger(FirebaseService.name);
-
-//     constructor() {
-
-//         const serviceAccountPath =
-//             path.join(
-//                 process.cwd(),
-//                 'src',
-//                 'firebase',
-//                 'firebase-admin-sdk.json',
-//             );
-
-//         initializeApp({
-//             credential: cert(
-//                 require(serviceAccountPath),
-//             ),
-//         });
-
-//         // initializeApp({
-//         //     credential: applicationDefault(),
-//         //     projectId: 'notify-demo-3be73',
-//         // });
-
-//         this.logger.debug('Firebase initialized');
-
-//     }
-
-//     async sendNotification(
-//         tokens: string[],
-//         title: string,
-//         body: string,
-//         data: Record<string, string> = {},
-//     ) {
-
-//         if (tokens.length == 0) {
-
-//             return {
-//                 success: false,
-//                 error: 'No token provided',
-//             };
-//         }
-
-//         const message: MulticastMessage = {
-//             tokens,
-//             notification: {
-//                 title,
-//                 body,
-//             },
-//             data,
-//         };
-
-//         try {
-//             const response = await getMessaging().sendEachForMulticast(message);
-
-//             this.logger.debug(`Notification sent: ${response}`);
-
-//             return {
-//                 success: true,
-//                 response,
-//             };
-//         } catch (error) {
-
-//             this.logger.error(error);
-
-//             return {
-//                 success: false,
-//                 error,
-//             };
-//         }
-//     }
-// }
 
 import { Injectable } from '@nestjs/common';
-import { initializeApp, applicationDefault } from 'firebase-admin/app';
-import { getMessaging, Message } from 'firebase-admin/messaging';
+import { ConfigService } from '@nestjs/config';
 import { winstonServerLogger } from 'src/app_config/serverWinston.config';
-import { CacheMappingService } from 'src/cache-maps/cache-maps.service';
-import { OrgService } from 'src/org/org.service';
+import { initializeApp, applicationDefault, Credential } from 'firebase-admin/app';
+import { getMessaging, Message } from 'firebase-admin/messaging';
+
+
+
 
 @Injectable()
 export class FirebaseService {
+  private readonly logger = winstonServerLogger(FirebaseService.name);
+  private readonly firebaseCredential: Credential;
+  private readonly projectId: string;
 
-    private readonly logger = winstonServerLogger(FirebaseService.name);
+  constructor(
+    private readonly configService: ConfigService,
+  ) {
+    try {
+      this.logger.debug('Initializing Firebase');
+      // const projectId = this.configService.get<string>('PROJECT_ID');
+      this.projectId = this.configService.getOrThrow<string>('PROJECT_ID');
+      this.firebaseCredential = applicationDefault();
 
-    // constructor() {
-    //     const serviceAccountPath = path.join(
-    //         process.cwd(),
-    //         'src',
-    //         'firebase',
-    //         'firebase-admin-sdk.json',
-    //     );
+      this.logger.debug(`Firebase projectId : ${this.projectId}`);
 
-    //     initializeApp({
-    //         credential: cert(
-    //             require(serviceAccountPath),
-    //         ),
-    //     });
+      initializeApp({
+        credential: this.firebaseCredential,
+        projectId: this.projectId,
+      });
+      // initializeApp({
+      //   credential: applicationDefault(),
+      //   // we have to set env variable named :
+      //   // GOOGLE_APPLICATION_CREDENTIALS=E:/.../firebase-admin-sdk.json (path to admin sdk)
+      //   projectId: projectId,
+      //   // projectId: 'notify-demo-3be73',
+      // });
 
-    //     this.logger.debug('Firebase initialized');
-    // }
+      this.logger.debug('Firebase initialized');
+    } catch (error) {
+      this.logger.error('Firebase initialitation failed', error);
+    }
+  }
 
-    constructor(
-        private readonly orgService: OrgService,
-        private readonly cacheMappingService: CacheMappingService,
-    ) {
-        try {
-            initializeApp({
-                credential: applicationDefault(),
-                // we have to set env variable named : 
-                // GOOGLE_APPLICATION_CREDENTIALS=E:/.../firebase-admin-sdk.json (path to admin sdk)
-                projectId: 'notify-demo-3be73',
-            });
+  async subscribeToOrgId(
+    fid: string,
+    orgId: string,
+  ) {
+    const fnName = this.subscribeToOrgId.name;
 
-            this.logger.debug('Firebase initialized');
+    this.logger.debug(`${fnName} : Start : OrgId : ${orgId}`);
 
-        } catch (error) {
-            this.logger.error('Firebase initialitation failed', error);
-        }
+    await this.subscribeToTopic(fid, orgId);
+
+    this.logger.debug(
+      `${fnName} : Successfully subscribed to OrgId : ${orgId}`,
+    );
+
+  }
+
+  async subscribeToTopic(fid: string, topic: string) {
+    const fnName = this.subscribeToTopic.name;
+
+    this.logger.debug(`${fnName} : Start`);
+    this.logger.debug(`${fnName} : topic : ${topic}`);
+
+    try {
+      const url = new URL(
+        `https://fcm.googleapis.com/v1/projects/${encodeURIComponent(
+          this.projectId,
+        )}/registrations/${encodeURIComponent(fid)}/topicSubscriptions`,
+      );
+
+      url.searchParams.set('topicName', topic);
+
+      const result = await this.executeTopicRequest(
+        'POST',
+        url.toString(),
+      );
+
+      this.logger.debug(
+        `${fnName} : Subscribed FID to ${topic}`,
+      );
+
+      return result;
+    } catch (error) {
+      this.logger.error(
+        `${fnName} : Error subscribing to topic : ${topic}`,
+        error,
+      );
+
+      throw error;
+    } finally {
+      this.logger.debug(`${fnName} : End`);
+    }
+  }
+
+
+
+
+  async unsubscribeFromTopic(fid: string, topic: string) {
+    const fnName = this.unsubscribeFromTopic.name;
+
+    this.logger.debug(`${fnName} : Start`);
+    this.logger.debug(`${fnName} : topic : ${topic}`);
+
+    try {
+      const url =
+        `https://fcm.googleapis.com/v1/projects/${encodeURIComponent(
+          this.projectId,
+        )}/registrations/${encodeURIComponent(fid)}` +
+        `/topicSubscriptions/${encodeURIComponent(topic)}?allowMissing=true`;
+
+      const result = await this.executeTopicRequest(
+        'DELETE',
+        url,
+      );
+
+      this.logger.debug(
+        `${fnName} : Unsubscribed FID from ${topic}`,
+      );
+
+      return result;
+    } catch (error) {
+      this.logger.error(
+        `${fnName} : Error unsubscribing from topic : ${topic}`,
+        error,
+      );
+
+      throw error;
+    } finally {
+      this.logger.debug(`${fnName} : End`);
+    }
+  }
+
+
+
+  private async executeTopicRequest(
+    method: 'POST' | 'DELETE',
+    url: string,
+  ) {
+    const credentials = await this.firebaseCredential.getAccessToken();
+
+    if (!credentials.access_token) {
+      throw new Error('Unable to retrieve Firebase access token');
     }
 
+    const response = await fetch(url, {
+      method,
+      headers: {
+        Authorization: `Bearer ${credentials.access_token}`,
+        'Content-Type': 'application/json',
+      },
+      body: method === 'POST' ? '{}' : undefined,
+      signal: AbortSignal.timeout(15000),
+    });
 
-    async subscribeTokenToTopic(token: string, orgId: string) {
 
-        const orgIds = await this.orgService.getChildrenHierarchy(orgId);
+    if (method === 'POST' && response.status === 409) {
+      this.logger.debug(
+        'Firebase : FID is already subscribed to this topic',
+      );
 
-        await Promise.all(
-            orgIds.map(orgId => this.subscribeToOrgHierarchy(token, orgId))
-        );
+      return {
+        success: true,
+        alreadySubscribed: true,
+      };
     }
 
-    async subscribeToOrgHierarchy(
-        token: string,
-        topic: string,
-    ) {
-        try {
-            await getMessaging().subscribeToTopic(token, topic);
-            // this.topicSubscribersMap.set(topic, token);
-            this.cacheMappingService.setSubscriberToTopic(token, topic)
-            this.logger.debug(`Subscribed token to ${topic}`);
-        }
-        catch (error) {
-            this.logger.error(`Error subscribing to topic : ${topic}`, error);
-        }
+    if (!response.ok) {
+      const errorResponse = await response.text();
+
+      throw new Error(
+        `Firebase ${method} failed. Status: ${response.status}, Response: ${errorResponse}`,
+      );
     }
 
-    async unsubscribeFromTopic(
-        token: string,
-        topic: string,
-    ) {
-        try {
-            // we have to add subscriber map in subscribe service and add logic in listener that if not subs then dont send
-            await getMessaging().unsubscribeFromTopic(token, topic);
-            // this.topicSubscribersMap.delete(topic);
-            this.cacheMappingService.deleteSubscriberForTopic(topic);
-            this.logger.debug(`Unsubscribed from topic ${topic}`);
-        }
-        catch (error) {
-            this.logger.error(`Error unsubscribing from topic : ${topic}`, error);
-        }
-    }
+    return response.status === 204
+      ? { success: true }
+      : await response.json();
+  }
 
-    async sendNotificationToTopic(messages: Message[]) {
-        return await getMessaging().sendEach(messages);
-    }
+  async sendNotificationToTopic(
+    // orgId: string,
+    messages: Message[],
+  ) {
+    const fnName = this.sendNotificationToTopic.name;
 
-    async sendTopicNotification(
-        topic: string,
-        title: string,
-        body: string,
-        data: Record<string, string> = {},
-    ) {
-        if (!topic) {
-            return {
-                success: false,
-                error: 'No topic provided',
-            };
-        }
+    const response = await getMessaging().sendEach(messages);
 
-        const message: Message = {
-            notification: {
-                title,
-                body
-            },
-            data,
-            topic,
-        };
+    this.logger.debug(
+      `${fnName} : Notification sent successfully : ${response}`,
+    );
 
-        try {
-            const response = await getMessaging().send(message);
-            this.logger.debug(`Topic notification sent: ${response}`);
+    return response;
 
-            return {
-                success: true,
-                response,
-            };
-        } catch (error) {
-            this.logger.error('Error sending notification', error);
-            return {
-                success: false,
-                error,
-            };
-        }
-    }
+  }
 }
+
 
 

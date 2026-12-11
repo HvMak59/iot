@@ -134,10 +134,10 @@ export class IotServerService {
             //   assetCurrPerfSrcByKey,
             //   dTMAsByKey,
             // );
-            return new TelemetryPayloadsRepo(tPLs).getCTPLDTOV3({
-                aCPSByKey: assetCurrPerfSrcByKey,
-                dTMAsByKey,
-            });
+            // return new TelemetryPayloadsRepo(tPLs).getCTPLDTOV3({
+            //     aCPSByKey: assetCurrPerfSrcByKey,
+            //     dTMAsByKey,
+            // });
         }
         else {
             this.logger.debug(
@@ -147,12 +147,12 @@ export class IotServerService {
             //   Object.values(cTPLsByTime).flat(),
             // ).getCTPLDTOV3(assetCurrPerfSrcByKey, dTMAsByKey);
 
-            return new CurrentTelemetryPayloadsRepo(
-                Object.values(cTPLsByTime).flat(),
-            ).getCTPLDTOV3({
-                aCPSByKey: assetCurrPerfSrcByKey,
-                dTMAsByKey,
-            });
+            // return new CurrentTelemetryPayloadsRepo(
+            //     Object.values(cTPLsByTime).flat(),
+            // ).getCTPLDTOV3({
+            //     aCPSByKey: assetCurrPerfSrcByKey,
+            //     dTMAsByKey,
+            // });
         }
     }
 
@@ -231,20 +231,20 @@ export class IotServerService {
                     endOfDate(inputDate).valueOf(),
                 );
 
-            return new TelemetryPayloadsRepo(tPLs).getCTPLDTOV3({
-                dTMAsByKey,
-            });
+            // return new TelemetryPayloadsRepo(tPLs).getCTPLDTOV3({
+            //     dTMAsByKey,
+            // });
         }
         else {
             this.logger.debug(
                 `${fnName} : Loading CurrentTelemetryPayload`,
             );
 
-            return new CurrentTelemetryPayloadsRepo(
-                Object.values(cTPLsByTime).flat(),
-            ).getCTPLDTOV3({
-                dTMAsByKey,
-            });
+            // return new CurrentTelemetryPayloadsRepo(
+            //     Object.values(cTPLsByTime).flat(),
+            // ).getCTPLDTOV3({
+            //     dTMAsByKey,
+            // });
         }
     }
 
@@ -294,7 +294,7 @@ export class IotServerService {
                 this.logger.debug(`${fnName} : No telemetry payload records found`);
                 return [];
             }
-            return new TelemetryPayloadsRepo(telemetryPayloads).getCTPLDTOV3({});
+            // return new TelemetryPayloadsRepo(telemetryPayloads).getCTPLDTOV3({});
         } catch (error) {
             const errMsg = getTryCatchErrorStr(error);
             this.logger.error(`${fnName} : ${errMsg}`);

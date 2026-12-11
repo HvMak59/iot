@@ -269,8 +269,8 @@
             $('[data-clear]').onclick = () => { log.textContent = ''; payload.textContent = '-'; count = 0; countEl.textContent = 0; lastEl.textContent = '-'; lastAt = null; if (sinceEl) sinceEl.textContent = '-'; };
         }
 
-        setup('c-asset', 'stream', ['assetId', 'virtualDeviceId']);
-        setup('c-type', 'asset-type-stream', ['csvOrgIDs', 'assetTypeID']);
+        setup('c-asset', 'asset', ['assetId', 'virtualDeviceId']);
+        setup('c-type', 'asset-type', ['csvOrgIDs', 'assetTypeID']);
         setup('c-rtu', 'rtu', ['msgId']);
     </script>
 </body>

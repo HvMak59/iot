@@ -80,8 +80,8 @@ export class Metric {
 
   @AfterLoad()
   setTimeInEpoch() {
-    this.txnCaptureTimeInEpoch = this.txnCaptureTime.valueOf();
-    this.txnCapturePeriodInEpoch = this.txnCapturePeriod.valueOf();
+    // this.txnCaptureTimeInEpoch = this.txnCaptureTime.valueOf();
+    // this.txnCapturePeriodInEpoch = this.txnCapturePeriod.valueOf();
     /*  if (this.txnCaptureTime) {
       this.txnCaptureTimeInEpoch = this.txnCaptureTime.valueOf();
     } */

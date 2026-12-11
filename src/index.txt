@@ -1,0 +1,20 @@
+for this i created index through query:
+
+CREATE INDEX CONCURRENTLY idx_tpl_asset_vd_metric_time
+ON public.telemetry_payload
+  ("assetId", "virtualDeviceId", "metricMetricsattributeid", "metricTxncapturetime");
+
+
+
+but 
+
+you can do with entity : 
+
+@Entity()
+@Index(
+  'idx_tpl_asset_vd_metric_time', // same name as the index you already built
+  ['assetId', 'virtualDeviceId', 'metric.metricsAttributeId', 'metric.txnCaptureTime'],
+)
+export class TelemetryPayload {
+  // ...
+}

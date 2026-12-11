@@ -148,9 +148,9 @@ export class IotServerController {
     const input = `Input : ${JSON.stringify(searchCriteria)}`;
     this.logger.debug(`${fnName} : Start`);
     this.logger.debug(`${fnName} : ${input}`);
-    // return await this.iotServerService.getAssetPerformanceTelemetryForAllMetricsAttributes1(
-    //   searchCriteria,
-    // );
+    return await this.iotServerService.getAssetPerformanceTelemetryForAllMetricsAttributes1(
+      searchCriteria,
+    );
   }
 
   @Get('assetTypeWiseAssetStateCount')
@@ -335,6 +335,8 @@ export class IotServerController {
     )
 
   }
+
+
 
 
   // @Public()

@@ -521,19 +521,19 @@ export class AlertEventsListener {
         }
 
         try {
-            const response =
-                await this.firebaseService.sendNotificationToTopic(messages);
-            this.logger.debug(
-                `${fnName} : Firebase response : ${JSON.stringify(response)}`,
-            );
-            if (response.failureCount > 0) {
-                this.logger.error(
-                    `${response.failureCount} notifications failed to send`,
-                );
-            }
-            this.logger.debug(
-                `${response.successCount} notifications sent successfully`,
-            );
+            // const response =
+            //     await this.firebaseService.sendNotificationToTopic(messages);
+            // this.logger.debug(
+            //     `${fnName} : Firebase response : ${JSON.stringify(response)}`,
+            // );
+            // if (response.failureCount > 0) {
+            //     this.logger.error(
+            //         `${response.failureCount} notifications failed to send`,
+            //     );
+            // }
+            // this.logger.debug(
+            //     `${response.successCount} notifications sent successfully`,
+            // );
         } catch (error) {
             const errMsg = getTryCatchErrorStr(error);
             this.logger.error('Notification sending failed', error);

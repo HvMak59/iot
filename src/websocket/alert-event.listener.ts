@@ -104,9 +104,10 @@ export class AlertEventsListener {
 
         try {
             console.log("messages", messages);
-            const response = await this.firebaseService.sendNotificationToTopic(messages);
+            // const response = await this.firebaseService.sendNotificationToTopic(messages);
+            // const response = await this.firebaseService.sendNotificationToTopic(messages);
 
-            this.logger.debug(`${response.successCount} notifications sent successfully`);
+            // this.logger.debug(`${response.successCount} notifications sent successfully`);
         }
         catch (error) {
             this.logger.debug('Notification sending failed', error);

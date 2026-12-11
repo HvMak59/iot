@@ -35,7 +35,7 @@ import { Metric } from 'src/metrics/entities/metric.entity';
 import { CurrentTelemetryPayloadsRepo } from './entities/current-telemetry-payloads.entity';
 import { winstonServerLogger } from 'src/app_config/serverWinston.config';
 import { EventEmitter2 } from '@nestjs/event-emitter';
-import { diffToEndOfDayThreshold, KEY_SEPARATOR } from 'src/app_config/constants';
+import { CreateCurrTelemetryEvent, diffToEndOfDayThreshold, KEY_SEPARATOR } from 'src/app_config/constants';
 import { convertpossibleStringTypeToInt, getTryCatchErrorStr } from 'src/utils/others';
 import { InputAlert2Dto } from 'src/alert/dto/input-alert2.dto';
 import { IotServerService } from 'src/iot-server/iot-server.service';
@@ -325,7 +325,8 @@ export class CurrentTelemetryPayloadService {
       this.logger.debug(
         `${fName} : Firing CreateCurrTelemetryEvent with No of records upserted : ${result.length}`,
       );
-      this.eventEmitter.emit('telemetry.inserted', result);
+      // this.eventEmitter.emit('telemetry.inserted', result);
+      this.eventEmitter.emit(CreateCurrTelemetryEvent, result);
       return result;
       /* return await this.repo.save([...createCurrTelePayloadMap.values()]); */
     } catch (error) {
@@ -1085,6 +1086,7 @@ export class CurrentTelemetryPayloadService {
     this.logger.debug(`Input : No of conditions : ${searchCriteria.length}`);
     const result = this.repo.find({
       where: searchCriteria,
+      relations: ["virtualDevice"]
     });
     return result;
   }

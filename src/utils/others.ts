@@ -29,6 +29,7 @@ import { TelemetryPayloadV3DTO } from 'src/iot-server/dto/telemetry-payload-v3.d
 import { MetricWithDisplayProperty } from 'src/iot-server/dto/metric_with_display_property.dto';
 import { TelemetryPayloadOptions } from 'src/current-telemetry-payload/dto/find-current-telemetry.dto';
 import { AggStrategy } from './enums';
+import { MetricsDisplay } from './commonModels/metrics-display.entity';
 // import { MetricsFrequency } from 'common';
 // import { Asset } from 'asset/entities/asset.entity';
 // import { Metric } from 'metrics/entities/metric.entity';
@@ -334,6 +335,148 @@ export function endOfDate(givenDate: Date): Date {
   );
 }
 
+
+export function getTPLV3DTO<
+  T extends CurrentTelemetryPayload | TelemetryPayload,
+>(
+  payloads: T[],
+  PayloadCtor: new (payload: any) => CurrentTelemetryPayload | TelemetryPayload,
+  //aCPSByKey: _.Dictionary<AssetCurrentPerformanceSource[]>,
+  aCPSByKey: Map<string, AssetCurrentPerformanceSource>,
+  dTMAByKey: _.Dictionary<DeviceTypeMetricsAttribute[]>,
+) {
+  const logger = winstonServerLogger(getTPLV3DTO.name);
+  const tPLV3DTOs: TelemetryPayloadV3DTO[] = [];
+  /* const cTPLsByPK = _.groupBy(payloads, (ctpl) =>
+    new PayloadCtor(ctpl).getVDKey(),
+  ); */
+  const cTPLsByPK = _.groupBy(payloads, (ctpl) => {
+    return new PayloadCtor(ctpl).getVDKey();
+  });
+  for (const [pk, cTPLs] of Object.entries(cTPLsByPK)) {
+    const telemetryDevice = TelemetryDevice.createFromTelemetry(cTPLs[0]);
+    const metricsWithDisplayProperty: MetricWithDisplayProperty[] = [];
+    for (const cTPL of cTPLs) {
+      const aCPS = aCPSByKey.get(new PayloadCtor(cTPL).getAssetVDMetricKey());
+      const dTMAKey = `${cTPL.virtualDevice?.deviceTypeId ?? ''
+        }${KEY_SEPARATOR}${cTPL.metric?.metricsAttributeId ?? ''}`;
+      /* logger.debug(
+        `${getTPLV3DTO.name} : dTMAKey is : ${dTMAKey} for metric ${cTPL.metric?.metricsAttributeId} and deviceTypeId ${cTPL.virtualDevice?.deviceTypeId}`,
+      );
+      logger.debug(
+        `${getTPLV3DTO.name} : dTMAByKey is : ${JSON.stringify(
+          dTMAByKey[dTMAKey],
+        )}`,
+      ); */
+      const metricWithDisplayProperty = new MetricWithDisplayProperty({
+        metric: cTPL.metric!,
+        telemetryDisplayProperty: {
+          metricsAttributeId:
+            cTPL.metric?.metricsAttributeId ??
+            aCPS?.assetTypeCurrentPerformanceSource.label ??
+            '',
+          frequency: cTPL.metric?.frequency ?? MetricsFrequency.INSTANT,
+          displayName:
+            aCPS?.assetTypeCurrentPerformanceSource.label ??
+            cTPL.metric?.metricsAttributeId ??
+            '', //currTelemetryPayloadObj.metric.metricsAttributeId,
+          displayPriority:
+            aCPS?.assetTypeCurrentPerformanceSource.displayPriority,
+          displayOrder:
+            dTMAByKey[dTMAKey]?.[0]?.displayOrder ??
+            aCPS?.assetTypeCurrentPerformanceSource.displayOrder,
+          unit: cTPL.metric?.unit,
+        },
+      });
+      metricsWithDisplayProperty.push(metricWithDisplayProperty);
+    }
+    tPLV3DTOs.push(
+      new TelemetryPayloadV3DTO({
+        telemetryDevice,
+        metricsWithDisplayProperties: metricsWithDisplayProperty,
+      }),
+    );
+  }
+  return tPLV3DTOs;
+}
+
+export function getTPLV5DTO<
+  T extends CurrentTelemetryPayload | TelemetryPayload,
+>(
+  payloads: T[],
+  PayloadCtor: new (payload: any) => CurrentTelemetryPayload | TelemetryPayload,
+  metricsDisplaysByPK: Map<string, MetricsDisplay>,
+  vDNameVDId?: Map<string, string>,
+) {
+  const logger = winstonServerLogger(getTPLV3DTO.name);
+  const tPLV3DTOs: TelemetryPayloadV3DTO[] = [];
+  /* const cTPLsByPK = _.groupBy(payloads, (ctpl) =>
+    new PayloadCtor(ctpl).getVDKey(),
+  ); */
+  const cTPLsByPK = _.groupBy(payloads, (ctpl) => {
+    return new PayloadCtor(ctpl).getVDKey();
+  });
+  for (const [vDId, vDName] of vDNameVDId?.entries() ?? []) {
+    logger.debug(
+      `${getTPLV5DTO.name} : vDNameVDId  ID : ${vDId}, Name : ${vDName}`,
+    );
+  }
+  for (const [pk, cTPLs] of Object.entries(cTPLsByPK)) {
+    const telemetryDevice = TelemetryDevice.createFromTelemetry(cTPLs[0]);
+    if (
+      telemetryDevice &&
+      telemetryDevice.virtualDeviceId &&
+      vDNameVDId &&
+      vDNameVDId.has(telemetryDevice.virtualDeviceId)
+    ) {
+      telemetryDevice.name =
+        vDNameVDId.get(telemetryDevice.virtualDeviceId) ?? '';
+    }
+    const metricsWithDisplayProperty: MetricWithDisplayProperty[] = [];
+    for (const cTPL of cTPLs) {
+      const mdo = metricsDisplaysByPK.get(
+        new PayloadCtor(cTPL).getAssetVDMetricKey(),
+      );
+
+      //       const metric = {
+      //   ...cTPL.metric,
+      //   txnCaptureTime: new Date(
+      //     cTPL.metric.txnCaptureTime,
+      //   ).getTime(),
+      //   txnCapturePeriod: new Date(
+      //     cTPL.metric.txnCapturePeriod,
+      //   ).getTime(),
+      // };
+
+      if (mdo) {
+        const metricWithDisplayProperty = new MetricWithDisplayProperty({
+          metric: cTPL.metric!,
+          // metric: metric,
+          telemetryDisplayProperty: {
+            metricsAttributeId: cTPL.metric?.metricsAttributeId,
+            frequency: cTPL.metric?.frequency ?? MetricsFrequency.INSTANT,
+            displayName:
+              mdo?.displayName ?? cTPL.metric?.metricsAttributeId ?? '', //currTelemetryPayloadObj.metric.metricsAttributeId,
+            displayPriority: mdo?.displayPriority ?? 0,
+            displayOrder: mdo?.displayOrder ?? 0,
+            unit: cTPL.metric?.unit,
+          },
+        });
+        metricsWithDisplayProperty.push(metricWithDisplayProperty);
+      }
+    }
+    if (!_.isEmpty(metricsWithDisplayProperty)) {
+      tPLV3DTOs.push(
+        new TelemetryPayloadV3DTO({
+          telemetryDevice,
+          metricsWithDisplayProperties: metricsWithDisplayProperty,
+        }),
+      );
+    }
+  }
+  return tPLV3DTOs;
+}
+
 export function getMetricDTOMy(metric: Partial<Metric>) {
   // const { txnCaptureTime, frequency, metricsAttributeId, unit, ...metricDto } =
   const { txnCaptureTime, txnCapturePeriod, txnCaptureTimeInEpoch, txnCapturePeriodInEpoch, isCalculated, ...metricDto } =
@@ -496,76 +639,76 @@ const uncommentThis = 4 // this is sir code
 //   return tPLV3DTOs;
 // }
 
-export function getTPLV3DTO<
-  T extends CurrentTelemetryPayload | TelemetryPayload,
->(
-  payloads: T[],
-  PayloadCtor: new (payload: any) => CurrentTelemetryPayload | TelemetryPayload,
-  options: TelemetryPayloadOptions = {},
-) {
-  const logger = winstonServerLogger(getTPLV3DTO.name);
+// export function getTPLV3DTO<
+//   T extends CurrentTelemetryPayload | TelemetryPayload,
+// >(
+//   payloads: T[],
+//   PayloadCtor: new (payload: any) => CurrentTelemetryPayload | TelemetryPayload,
+//   options: TelemetryPayloadOptions = {},
+// ) {
+//   const logger = winstonServerLogger(getTPLV3DTO.name);
 
-  const { dTMAsByKey = {}, aCPSByKey } = options;
+//   const { dTMAsByKey = {}, aCPSByKey } = options;
 
-  const tPLV3DTOs: TelemetryPayloadV3DTO[] = [];
+//   const tPLV3DTOs: TelemetryPayloadV3DTO[] = [];
 
-  const cTPLsByPK = _.groupBy(payloads, (ctpl) =>
-    new PayloadCtor(ctpl).getVDKey(),
-  );
+//   const cTPLsByPK = _.groupBy(payloads, (ctpl) =>
+//     new PayloadCtor(ctpl).getVDKey(),
+//   );
 
-  for (const [pk, cTPLs] of Object.entries(cTPLsByPK)) {
-    const telemetryDevice = TelemetryDevice.createFromTelemetry(cTPLs[0]);
+//   for (const [pk, cTPLs] of Object.entries(cTPLsByPK)) {
+//     const telemetryDevice = TelemetryDevice.createFromTelemetry(cTPLs[0]);
 
-    const metricsWithDisplayProperty: MetricWithDisplayProperty[] = [];
+//     const metricsWithDisplayProperty: MetricWithDisplayProperty[] = [];
 
-    for (const cTPL of cTPLs) {
-      const aCPS = aCPSByKey?.get(
-        new PayloadCtor(cTPL).getAssetVDMetricKey(),
-      );
+//     for (const cTPL of cTPLs) {
+//       const aCPS = aCPSByKey?.get(
+//         new PayloadCtor(cTPL).getAssetVDMetricKey(),
+//       );
 
-      const dTMAKey = `${cTPL.virtualDevice?.deviceTypeId ?? ''}${KEY_SEPARATOR}${cTPL.metric?.metricsAttributeId ?? ''
-        }`;
+//       const dTMAKey = `${cTPL.virtualDevice?.deviceTypeId ?? ''}${KEY_SEPARATOR}${cTPL.metric?.metricsAttributeId ?? ''
+//         }`;
 
-      const {
-        txnCaptureTimeInEpoch,
-        txnCapturePeriodInEpoch,
-        ...metric
-      } = cTPL.metric!;
+//       const {
+//         txnCaptureTimeInEpoch,
+//         txnCapturePeriodInEpoch,
+//         ...metric
+//       } = cTPL.metric!;
 
-      metricsWithDisplayProperty.push(
-        new MetricWithDisplayProperty({
-          metric: {
-            ...metric,
-            txnCaptureTime: cTPL.metric!.txnCaptureTime.valueOf(),
-            txnCapturePeriod: cTPL.metric!.txnCapturePeriod.valueOf(),
-          } as any,
-          telemetryDisplayProperty: {
-            metricsAttributeId:
-              cTPL.metric?.metricsAttributeId ?? '',
-            frequency:
-              cTPL.metric?.frequency ?? MetricsFrequency.INSTANT,
-            displayName:
-              cTPL.metric?.metricsAttributeId ?? '',
-            displayOrder:
-              dTMAsByKey[dTMAKey]?.[0]?.displayOrder ??
-              aCPS?.assetTypeCurrentPerformanceSource.displayOrder ??
-              1000,
-            unit: cTPL.metric?.unit,
-          },
-        }),
-      );
-    }
+//       metricsWithDisplayProperty.push(
+//         new MetricWithDisplayProperty({
+//           metric: {
+//             ...metric,
+//             txnCaptureTime: cTPL.metric!.txnCaptureTime.valueOf(),
+//             txnCapturePeriod: cTPL.metric!.txnCapturePeriod.valueOf(),
+//           } as any,
+//           telemetryDisplayProperty: {
+//             metricsAttributeId:
+//               cTPL.metric?.metricsAttributeId ?? '',
+//             frequency:
+//               cTPL.metric?.frequency ?? MetricsFrequency.INSTANT,
+//             displayName:
+//               cTPL.metric?.metricsAttributeId ?? '',
+//             displayOrder:
+//               dTMAsByKey[dTMAKey]?.[0]?.displayOrder ??
+//               aCPS?.assetTypeCurrentPerformanceSource.displayOrder ??
+//               1000,
+//             unit: cTPL.metric?.unit,
+//           },
+//         }),
+//       );
+//     }
 
-    tPLV3DTOs.push(
-      new TelemetryPayloadV3DTO({
-        telemetryDevice,
-        metricsWithDisplayProperties: metricsWithDisplayProperty,
-      }),
-    );
-  }
+//     tPLV3DTOs.push(
+//       new TelemetryPayloadV3DTO({
+//         telemetryDevice,
+//         metricsWithDisplayProperties: metricsWithDisplayProperty,
+//       }),
+//     );
+//   }
 
-  return tPLV3DTOs;
-}
+//   return tPLV3DTOs;
+// }
 
 
 export function getTPLV3DTOFOrDevice<

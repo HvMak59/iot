@@ -9,21 +9,21 @@ import { KEY_SEPARATOR } from 'src/app_config/constants';
 // import { Device } from 'src/device/entities/device.entity';
 // import { TelemetryPayload } from 'src/telemetry-payload/entities/telemetry-payload.entity';
 import {
-    BeforeInsert,
-    BeforeUpdate,
-    Column,
-    Entity,
-    JoinColumn,
-    JoinTable,
-    ManyToMany,
-    ManyToOne,
-    OneToMany,
-    OneToOne,
-    PrimaryColumn,
-    Tree,
-    TreeChildren,
-    TreeParent,
-    Unique,
+  BeforeInsert,
+  BeforeUpdate,
+  Column,
+  Entity,
+  JoinColumn,
+  JoinTable,
+  ManyToMany,
+  ManyToOne,
+  OneToMany,
+  OneToOne,
+  PrimaryColumn,
+  Tree,
+  TreeChildren,
+  TreeParent,
+  Unique,
 } from 'typeorm';
 import { DeviceType } from 'src/device-type/entities/device-type.entity';
 import { Asset } from 'src/asset/entities/asset.entity';
@@ -55,194 +55,204 @@ import { EventInstance } from 'src/event-instance/entities/event-instance.entity
 @Tree('closure-table')
 @Unique(['assetId', 'name'])
 export class VirtualDevice {
-    @PrimaryColumn()
-    id: string;
 
-    @BeforeInsert()
-    setID() {
-        if (!this.id) {
-            this.id = this.assetId + KEY_SEPARATOR + this.name;
-        }
+  constructor(partialVD: Partial<VirtualDevice>) {
+    Object.assign(this, partialVD);
+  }
+  @PrimaryColumn()
+  id: string;
+
+  @BeforeInsert()
+  setID() {
+    if (!this.id) {
+      this.id = this.assetId + KEY_SEPARATOR + this.name;
     }
+  }
 
-    @Column()
-    // @Validate(NoCommaValidator)
-    name: string;
+  @Column()
+  // @Validate(NoCommaValidator)
+  name: string;
 
-    @TreeChildren()
-    children: VirtualDevice[];
+  @TreeChildren()
+  children: VirtualDevice[];
 
-    @TreeParent({ onDelete: 'CASCADE' })
-    parent?: VirtualDevice;
+  @TreeParent({ onDelete: 'CASCADE' })
+  parent?: VirtualDevice;
 
-    @Column({ nullable: true })
-    parentId?: string;
+  @Column({ nullable: true })
+  parentId?: string;
 
-    @ManyToOne(() => DeviceType, (deviceType) => deviceType.virtualDevices, {
-        nullable: true,
-        onUpdate: 'CASCADE',
-        onDelete: 'CASCADE',
-    })
-    deviceType?: DeviceType;
+  @ManyToOne(() => DeviceType, (deviceType) => deviceType.virtualDevices, {
+    nullable: true,
+    onUpdate: 'CASCADE',
+    onDelete: 'CASCADE',
+  })
+  deviceType?: DeviceType;
 
-    @Column({ nullable: true })
-    deviceTypeId?: string;
+  @Column({ nullable: true })
+  deviceTypeId?: string;
 
-    @ManyToOne(() => Asset, (asset) => asset.virtualDevices, {
-        onDelete: 'CASCADE',
-        onUpdate: 'CASCADE',
-    })
-    asset: Asset;
+  @ManyToOne(() => Asset, (asset) => asset.virtualDevices, {
+    onDelete: 'CASCADE',
+    onUpdate: 'CASCADE',
+  })
+  asset: Asset;
 
-    @Column()
-    assetId: string;
+  @Column()
+  assetId: string;
 
-    @OneToOne(() => Device, (device) => device.virtualDevice, {
-        nullable: true,
-        cascade: true,
-    })
-    @JoinColumn()
-    device?: Device | null;
+  @OneToOne(() => Device, (device) => device.virtualDevice, {
+    nullable: true,
+    cascade: true,
+  })
+  @JoinColumn()
+  device?: Device | null;
 
-    @Column({ nullable: true })
-    deviceId?: string | null;
+  @Column({ nullable: true })
+  deviceId?: string | null;
 
-    @Column({ default: 1 })
-    displayOrder: number;
+  @Column({ default: 1 })
+  displayOrder: number;
 
-    @OneToMany(
-        () => AssetCurrentPerformanceSource,
-        (aCPS) => aCPS.virtualDevice,
-        {
-            nullable: true,
-            cascade: true,
-        },
-    )
-    assetCurrentPerformanceSources?: AssetCurrentPerformanceSource[];
+  @OneToMany(
+    () => AssetCurrentPerformanceSource,
+    (aCPS) => aCPS.virtualDevice,
+    {
+      nullable: true,
+      cascade: true,
+    },
+  )
+  assetCurrentPerformanceSources?: AssetCurrentPerformanceSource[];
 
-    @OneToMany(() => CurrentTelemetryPayload, (cTP) => cTP.virtualDevice, {
-        nullable: true,
-        cascade: true,
-    })
-    currentTelemetryPayloads?: CurrentTelemetryPayload[];
+  @OneToMany(() => CurrentTelemetryPayload, (cTP) => cTP.virtualDevice, {
+    nullable: true,
+    cascade: true,
+  })
+  currentTelemetryPayloads?: CurrentTelemetryPayload[];
 
-    @OneToMany(() => TelemetryPayload, (cTP) => cTP.virtualDevice, {
-        nullable: true,
-        cascade: true,
-    })
-    telemetryPayloads?: TelemetryPayload[];
+  @OneToMany(() => TelemetryPayload, (cTP) => cTP.virtualDevice, {
+    nullable: true,
+    cascade: true,
+  })
+  telemetryPayloads?: TelemetryPayload[];
 
-    // @OneToMany(
-    //     () => DeviceRelation,
-    //     (deviceRelation) => deviceRelation.sourceVirtualDevice,
-    //     { nullable: true, cascade: true },
-    // )
-    // sourceRelations?: DeviceRelation[];
+  // @OneToMany(
+  //     () => DeviceRelation,
+  //     (deviceRelation) => deviceRelation.sourceVirtualDevice,
+  //     { nullable: true, cascade: true },
+  // )
+  // sourceRelations?: DeviceRelation[];
 
-    // @OneToMany(
-    //     () => DeviceRelation,
-    //     (deviceRelation) => deviceRelation.targetVirtualDevice,
-    //     { nullable: true, cascade: true },
-    // )
-    // targetRelations?: DeviceRelation[];
+  // @OneToMany(
+  //     () => DeviceRelation,
+  //     (deviceRelation) => deviceRelation.targetVirtualDevice,
+  //     { nullable: true, cascade: true },
+  // )
+  // targetRelations?: DeviceRelation[];
 
-    @OneToMany(
-        () => CurrentOpenAlert,
-        (currentOpenAlert) => currentOpenAlert.virtualDevice,
-        { nullable: true, cascade: true },
-    )
-    currentOpenAlerts?: CurrentOpenAlert[];
+  @OneToMany(
+    () => CurrentOpenAlert,
+    (currentOpenAlert) => currentOpenAlert.virtualDevice,
+    { nullable: true, cascade: true },
+  )
+  currentOpenAlerts?: CurrentOpenAlert[];
 
-    @OneToMany(() => Alert, (alert) => alert.virtualDevice, {
-        nullable: true,
-        cascade: true,
-    })
-    alerts?: Alert[];
+  @OneToMany(() => Alert, (alert) => alert.virtualDevice, {
+    nullable: true,
+    cascade: true,
+  })
+  alerts?: Alert[];
 
-    @ManyToMany(() => Alert, (alert) => alert.affectedVirtualDevices, {
-        nullable: true,
-    })
-    @JoinTable()
-    alertsAffecting?: Alert[];
+  @ManyToMany(() => Alert, (alert) => alert.affectedVirtualDevices, {
+    nullable: true,
+  })
+  @JoinTable()
+  alertsAffecting?: Alert[];
 
-    @OneToMany(() => VirtualDeviceGroup, (vDG) => vDG.virtualDevice, {
-        nullable: true,
-        cascade: true,
-        orphanedRowAction: 'delete',
-    })
-    virtualDeviceGroups?: VirtualDeviceGroup[];
+  @OneToMany(() => VirtualDeviceGroup, (vDG) => vDG.virtualDevice, {
+    nullable: true,
+    cascade: true,
+    orphanedRowAction: 'delete',
+  })
+  virtualDeviceGroups?: VirtualDeviceGroup[];
 
-    // @OneToMany(
-    //     () => VirtualDeviceMetricsAttributeFormula,
-    //     (vDMAF) => vDMAF.metricsAttributeFormula,
-    //     { nullable: true, cascade: true },
-    // )
-    // metricsAttributeFormulas?: VirtualDeviceMetricsAttributeFormula[];
+  // @OneToMany(
+  //     () => VirtualDeviceMetricsAttributeFormula,
+  //     (vDMAF) => vDMAF.metricsAttributeFormula,
+  //     { nullable: true, cascade: true },
+  // )
+  // metricsAttributeFormulas?: VirtualDeviceMetricsAttributeFormula[];
 
-    /*  warningCount?: number;
-  
-    faultCount?: number; */
+  /*  warningCount?: number;
+ 
+  faultCount?: number; */
 
-    @Column({ nullable: true })
-    searchTerm?: string;
-
-
-
-    @OneToMany(() => EventInstance, (eventInstance) => eventInstance.virtualDevice)
-    eventInstances: EventInstance;
-
-
-    // @Column({
-    //     default: false,
-    // })
-    // // needsAggregation: boolean;
-
-    // @Column({
-    //     default: false,
-    // })
-    // // aggregationStatus: // aggregationStatus;
+  @Column({ nullable: true })
+  searchTerm?: string;
 
 
 
+  @OneToMany(() => EventInstance, (eventInstance) => eventInstance.virtualDevice)
+  eventInstances: EventInstance;
+
+
+  // @Column({
+  //     default: false,
+  // })
+  // // needsAggregation: boolean;
+
+  // @Column({
+  //     default: false,
+  // })
+  // // aggregationStatus: // aggregationStatus;
 
 
 
-    // @Column({
-    //     nullable: true,
-    // })
-    // lastAggregationAt?: Date;
 
-    // @Column({ nullable: true })
-    // displayNumber: Number;
 
-    @BeforeInsert()
-    @BeforeUpdate()
-    setSearchTerm() {
-        this.searchTerm =
-            this.name +
-            KEY_SEPARATOR +
-            (this.deviceTypeId ?? this.deviceType?.id) +
-            KEY_SEPARATOR +
-            (this.assetId ?? this.asset.id) +
-            KEY_SEPARATOR +
-            (this.deviceId ?? this.device?.id ?? '');
-    }
 
-    // @OneToMany(() => AssetRule, (assetRule) => assetRule.virtualDevice, {
-    //     nullable: true,
-    //     cascade: true,
-    // })
-    // alertRules?: AssetRule[];
+  // @Column({
+  //     nullable: true,
+  // })
+  // lastAggregationAt?: Date;
 
-    @Column(() => AuditDateTime)
-    auditDateTime: AuditDateTime;
+  // @Column({ nullable: true })
+  // displayNumber: Number;
 
-    @Column({ default: 'System' })
-    createdBy: string;
+  @BeforeInsert()
+  @BeforeUpdate()
+  setSearchTerm() {
+    this.searchTerm =
+      this.name +
+      KEY_SEPARATOR +
+      (this.deviceTypeId ?? this.deviceType?.id) +
+      KEY_SEPARATOR +
+      (this.assetId ?? this.asset.id) +
+      KEY_SEPARATOR +
+      (this.deviceId ?? this.device?.id ?? '');
+  }
 
-    @Column({ nullable: true })
-    updatedBy?: string;
+  // @OneToMany(() => AssetRule, (assetRule) => assetRule.virtualDevice, {
+  //     nullable: true,
+  //     cascade: true,
+  // })
+  // alertRules?: AssetRule[];
 
-    @Column({ nullable: true })
-    deletedBy?: string;
+  @Column(() => AuditDateTime)
+  auditDateTime: AuditDateTime;
+
+  @Column({ default: 'System' })
+  createdBy: string;
+
+  @Column({ nullable: true })
+  updatedBy?: string;
+
+  @Column({ nullable: true })
+  deletedBy?: string;
+
+
+  get assetIDAndVDID() {
+    return this.assetId + KEY_SEPARATOR + this.id;
+  }
+
 }
