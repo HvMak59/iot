@@ -83,7 +83,7 @@ export class FirebaseService {
         `${fnName} : Subscribed FID to ${topic}`,
       );
 
-      return result;
+      // return result;
     } catch (error) {
       this.logger.error(
         `${fnName} : Error subscribing to topic : ${topic}`,
@@ -190,7 +190,7 @@ export class FirebaseService {
     const response = await getMessaging().sendEach(messages);
 
     this.logger.debug(
-      `${fnName} : Notification sent successfully : ${response}`,
+      `${fnName} : Notification sent successfully : ${JSON.stringify(response)}`,
     );
 
     return response;

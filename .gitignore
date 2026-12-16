@@ -80,3 +80,6 @@ src/firebase/firebase-admin-sdk.json
 
 
 src/firebase/idk/firebase-admin-sdk.json
+
+my_firebase/firebase/firebase-admin-sdk.json
+src/firebase/idk/*.json

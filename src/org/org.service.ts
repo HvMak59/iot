@@ -134,6 +134,33 @@ export class OrgService {
     ];
   }
 
+  async findAscendentsOrgIDs(orgId: string) {
+    const fnName = this.findAscendentsOrgIDs.name;
+    const input = `Input : ${orgId}`;
+    this.logger.debug(`${fnName} ${KEY_SEPARATOR} Start`);
+    this.logger.debug(`${fnName} ${KEY_SEPARATOR} ${input}`);
+    const orgAscendents = await this.findAscendentsGivenOrgId(orgId);
+    return orgAscendents.map((o) => o.id);
+  }
+
+  async findAscendentsGivenOrgId(orgId: string) {
+    const fnName = this.findAscendentsGivenOrgId.name;
+    this.logger.debug(`${fnName} ${KEY_SEPARATOR} Start`);
+    this.logger.debug(`${fnName} ${KEY_SEPARATOR} Input : ${orgId}`);
+    const org: Org = new Org({ id: orgId });
+    return await this.findAscendentsGivenOrg(org);
+  }
+
+  async findAscendentsGivenOrg(org: Org) {
+    const fnName = this.findAscendentsGivenOrg.name;
+    this.logger.debug(`${fnName} ${KEY_SEPARATOR} Start`);
+    this.logger.debug(
+      `${fnName} ${KEY_SEPARATOR} Input : ${JSON.stringify(org)}`,
+    );
+    const orgAscedents = await this.repo.findAncestors(org);
+    return orgAscedents;
+  }
+
   async getDescendentsWithParent(org: Org) {
       /* const org = await this.repo.findOne({
         select: {

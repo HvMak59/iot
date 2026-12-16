@@ -46,7 +46,7 @@ export class SseController {
         };
     }
 
-    @Sse('asset-type')
+    @Sse('assetType')
     assetTypeStream(
         @Query('csvOrgIDs') csvOrgIDs: string,
         @Query('assetTypeID') assetTypeID: string,
