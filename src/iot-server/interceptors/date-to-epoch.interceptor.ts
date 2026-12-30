@@ -39,4 +39,4 @@ export class DateToEpochInterceptor implements NestInterceptor {
             map((data) => this.convertDates(data)),
         );
     }
-}
+}   

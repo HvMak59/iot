@@ -3,14 +3,9 @@ import { CurrentTelemetryPayloadService } from 'src/current-telemetry-payload/cu
 import { InputAlert2Dto } from 'src/alert/dto/input-alert2.dto';
 import { IotServerService } from 'src/iot-server/iot-server.service';
 import { RMU_OFFLINE, RMU_OFFLINE_THRESHOLD } from 'src/app_config/constants';
-import { Cron, CronExpression } from '@nestjs/schedule';
-import { PeriodTelemetryPayloadAuditService } from 'src/period-telemetry-payload-audit/period-telemetry-payload-audit.service';
-import { TelemetryPayloadService } from 'src/telemetry-payload/telemetry-payload.service';
+import { Cron } from '@nestjs/schedule';
 import { VirtualDeviceService } from 'src/virtual-device/virtual-device.service';
 import { MetricsFrequency } from 'src/common';
-import { VirtualDeviceGroupService } from 'src/virtual-device-group/virtual-device-group.service';
-import { GroupMetricsAttributeAggregationService } from 'src/group-metrics-attribute-aggregation/group-metrics-attribute-aggregation.service';
-import { CreateTelemetryPayloadDto } from 'src/telemetry-payload/dto/create-telemetry-payload.dto';
 import { winstonServerLogger } from 'src/app_config/serverWinston.config';
 import _ from 'lodash';
 import { VirtualDevice } from 'src/virtual-device/entities/virtual-device.entity';
@@ -21,12 +16,9 @@ import { AggStrategy } from 'src/utils/enums';
 import { Metric } from 'src/metrics/entities/metric.entity';
 import { TelemetryPayload } from 'src/telemetry-payload/entities/telemetry-payload.entity';
 import { SseV2Service } from 'src/sse/sseV2.service';
-// import { SseService } from 'src/sse/sse.service';
-// import { AggregationService } from './aggregation.service';
 
 @Injectable()
 export class CronJobsService {
-    private isRunning = false;   // ← add this line
     private readonly logger = winstonServerLogger(CronJobsService.name);
     constructor(
         private readonly currentTelemetryPayloadService: CurrentTelemetryPayloadService,
@@ -1144,7 +1136,7 @@ export class CronJobsService {
 
 
     @Cron('*/5 * * * *')
-    async handleCron() {
+    async handleAssetTypeTelemetryCron() {
         try {
             await this.sseV2Service.handleAssetTypeTelemetryCron();
         } catch (error) {
@@ -1152,183 +1144,5 @@ export class CronJobsService {
         }
     }
 
-
-
-
-
-    // async aggregateParent(parent: VirtualDevice) {
-    //     const fName = this.aggregateParent.name;
-
-    //     this.logger.debug(
-    //         `${fName}: Start for parent ${parent.id}`,
-    //     );
-
-    //     const childIds =
-    //         parent.children?.map(
-    //             child  => child.id,
-    //         ) ?? [];
-
-    //     if (!childIds.length) {
-    //         this.logger.debug(
-    //             `${fName}: No children found for parent ${parent.id}`,
-    //         );
-
-    //         await this.virtualDeviceService.markAggregationCompleted(
-    //             parent.id,
-    //         );
-
-    //         return;
-    //     }
-
-    //     const aggregationRules =
-    //         parent.virtualDeviceGroups.flatMap(
-    //             virtualDeviceGroup =>
-    //                 virtualDeviceGroup.group
-    //                     .groupMetricsAttributeAggregations,
-    //         );
-
-    //     if (!aggregationRules.length) {
-    //         this.logger.debug(
-    //             `${fName}: No aggregation rules found for parent ${parent.id}`,
-    //         );
-
-    //         await this.virtualDeviceService.markAggregationCompleted(
-    //             parent.id,
-    //         );
-
-    //         return;
-    //     }
-
-    //     const metricIds = _.uniq(
-    //         aggregationRules.map(
-    //             groupMetricAggregation =>
-    //                 groupMetricAggregation
-    //                     .metricsAttributeAggregation
-    //                     .metricsAttributeId,
-    //         ),
-    //     );
-
-    //     const telemetryRecords =
-    //         await this.currentTelemetryPayloadService
-    //             .findLatestTelemetry(
-    //                 childIds,
-    //                 metricIds,
-    //             );
-
-    //     const aggregationInputRecords =
-    //         aggregationRules.map(
-    //             groupMetricAggregation => {
-    //                 const aggregation =
-    //                     groupMetricAggregation
-    //                         .metricsAttributeAggregation;
-
-    //                 const metricTelemetryRecords =
-    //                     telemetryRecords.filter(
-    //                         telemetry =>
-    //                             telemetry.metric
-    //                                 .metricsAttributeId ===
-    //                             aggregation.metricsAttributeId,
-    //                     );
-
-    //                 return {
-    //                     assetId: parent.assetId,
-    //                     virtualDeviceId: parent.id,
-    //                     metricId:
-    //                         aggregation.metricsAttributeId,
-    //                     aggregation:
-    //                         aggregation.aggregation,
-    //                     aggStrategy:
-    //                         aggregation.aggStrategy,
-    //                     telemetryRecords:
-    //                         metricTelemetryRecords,
-    //                 };
-    //             },
-    //         );
-
-    //     const aggregatedTelemetry =
-    //         await this.aggregatedRecords(
-    //             aggregationInputRecords,
-    //         );
-
-    //     if (!aggregatedTelemetry.length) {
-    //         this.logger.debug(
-    //             `${fName}: No aggregated telemetry generated for parent ${parent.id}`,
-    //         );
-
-    //         await this.virtualDeviceService.markAggregationCompleted(
-    //             parent.id,
-    //         );
-
-    //         return;
-    //     }
-
-    //     await this.currentTelemetryPayloadService
-    //         .saveAggregatedTelemetry(
-    //             aggregatedTelemetry,
-    //         );
-
-    //     await this.virtualDeviceService
-    //         .markAggregationCompleted(
-    //             parent.id,
-    //         );
-
-    //     this.logger.debug(
-    //         `${fName}: Completed for parent ${parent.id}`,
-    //     );
-    // }
-
-    // async aggregatedRecords(
-    //     aggregationInputRecords: any[],
-    // ) {
-
-    //     const result: CreateTelemetryPayloadDto[] = [];
-
-    //     for (const record of aggregationInputRecords) {
-    //         const values =
-    //             record.telemetryRecords.map(
-    //                 (r: any) => Number(r.metric?.measure ?? 0),
-    //             );
-
-    //         if (values.length == 0) {
-    //             continue;
-    //         }
-    //         // this.logger.debug("values", values);
-    //         this.logger.debug(`values for ${record.virtualDeviceId}: asset ${record.assetId}`, values);
-
-    //         let aggregatedValue = 0;
-
-    //         this.logger.debug("aggregation strategy", record.aggregation);
-
-    //         switch (record.aggregation) {
-    //             case 'sum':
-    //                 aggregatedValue = _.sum(values);
-    //                 break;
-
-    //             case 'avg':
-    //                 aggregatedValue = _.sum(values) / values.length;
-    //                 break;
-
-    //             default:
-    //                 break;
-    //         }
-
-    //         aggregatedValue = Number(
-    //             aggregatedValue.toFixed(2),
-    //         );
-
-    //         result.push({
-    //             assetId: record.assetId,
-    //             virtualDeviceId: record.virtualDeviceId,
-    //             metric: {
-    //                 metricsAttributeId: record.metricId,
-    //                 frequency: record.frequency,
-    //                 txnCapturePeriod: record.txnCapturePeriod,
-    //                 txnCaptureTime: new Date(),
-    //                 measure: String(aggregatedValue),
-    //             },
-    //         } as CreateTelemetryPayloadDto);
-    //     }
-    //     return result;
-    // }
 }
 

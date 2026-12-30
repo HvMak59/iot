@@ -190,6 +190,7 @@ export class AssetService {
 
 
     findAll() {
+        console.log("inside service");
         return this.repo.find();
     }
     async findOrgId(id: string) {
@@ -237,6 +238,77 @@ export class AssetService {
             assets.map(asset => [asset.id, asset.orgId]),
         );
     }
+
+    async findOrgAndTypeByAssetIDs(assetIds: string[]) {
+        const result = new Map<string, { orgId: string; assetTypeId?: string }>();
+        if (!assetIds.length) return result;
+
+        const assets = await this.repo.find({
+            select: {
+                id: true,
+                orgId: true,
+                assetTypeId: true,
+            },
+            where: {
+                id: In(assetIds),
+            },
+        });
+
+        for (const asset of assets) {
+            result.set(asset.id, {
+                orgId: asset.orgId,
+                assetTypeId: asset.assetTypeId,
+            });
+        }
+
+        return result;
+    }
+
+
+    async orgIDsByAssetID(csvAssetIDs: string) {
+        const assets = await this.repo.find({
+            select: {
+                id: true,
+                orgId: true,
+                //assetTypeId: true,
+            },
+            where: {
+                id: In(csvAssetIDs.split(',')),
+            },
+        });
+
+        const orgIDByAssetID: Map<string, string> = new Map(
+            assets.map((asset) => [asset.id, asset.orgId]),
+        );
+        /*  const assetTypeByAssetID: Map<string, string> = new Map(
+          assets.map((asset) => [asset.id, asset.assetTypeId]),
+        ); */
+
+        return orgIDByAssetID;
+    }
+
+
+
+    async getAssetTypesByAssetID(csvAssetIDs: string) {
+        const fnName = this.getAssetTypesByAssetID.name;
+        const assetTypeIDsByAssetID: Map<string, string> = new Map();
+        this.logger.debug(fnName + KEY_SEPARATOR + 'Input : ' + csvAssetIDs);
+        let assetTypeId: string | undefined | null;
+        const assets = await this.repo.find({
+            select: {
+                id: true,
+                assetTypeId: true,
+            },
+            where: {
+                id: In(csvAssetIDs.split(',')),
+            },
+        });
+        for (const asset of assets) {
+            assetTypeIDsByAssetID.set(asset.id, asset.assetTypeId);
+        }
+        return assetTypeIDsByAssetID;
+    }
+
 
     async findAssetVirtualDeviceIdMap(assetIds: string[]) {
         const assets = await this.repo.find({

@@ -239,12 +239,14 @@ export class WhatsAppService {
 
 
 
-    async sendAlertTemplate(phoneNumber: string, alertText: string) {
+    // async sendAlertTemplate(phoneNumber: string, alertText?: string) {
+    async sendAlertTemplate(alertText: string) {
         const url = `https://graph.facebook.com/v25.0/${this.phoneNumberId}/messages`;
 
         const payload = {
             messaging_product: 'whatsapp',
-            to: phoneNumber,
+            // to: phoneNumber,
+            to: '916353921545',
             type: 'template',
             template: {
                 name: 'alert_triggered',
@@ -257,7 +259,8 @@ export class WhatsAppService {
                                 type: 'text',
                                 parameter_name: 'alerts', // must match {{alerts}} in template
                                 // text: alertText,
-                                text: 'this is first alert',
+                                // text: 'this is first alert',
+                                text: alertText,
                             },
                         ],
                     },

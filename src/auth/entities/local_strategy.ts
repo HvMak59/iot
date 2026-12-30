@@ -8,7 +8,7 @@ import {
 import { UserService } from 'src/user/user.service';
 
 import * as bcrypt from 'bcrypt';
-import { INVALID_USERNAME_OR_PASSWORD, NO_OF_SALTS } from 'src/app_config/constants';
+import { INVALID_USERNAME_OR_PASSWORD } from 'src/app_config/constants';
 import { Strategy } from 'passport-local';
 
 @Injectable()
@@ -22,7 +22,7 @@ export class LocalStrategy extends PassportStrategy(Strategy) {
     // const user = await this.userService.findOneWithPassword({ id: username });
     const user = await this.userService.findOneWithPassword({ id: username });
     // console.log("local strategy user", user);
-    const encryptedPassword = await bcrypt.hash(password, NO_OF_SALTS);
+    // const encryptedPassword = await bcrypt.hash(password, NO_OF_SALTS);
     if (user) {
       const hasPwdMatched = await bcrypt.compare(password, user.password);
       if (hasPwdMatched) {

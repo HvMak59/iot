@@ -3320,7 +3320,7 @@ export class IotServerService {
             lastAcceptedTime = payloadTimeInEpoch;
           }
         }
-        // 
+
         const telemetryDevice = TelemetryDevice.createFromTelemetry(
           payloads[0],
         );
@@ -3337,6 +3337,10 @@ export class IotServerService {
     }
     return telemetryPayloadDtos;
   }
+
+
+
+
 
 
   private a5 = 4;
@@ -4520,7 +4524,8 @@ export class IotServerService {
                       );
                       break;
                   }
-                } else {
+                }
+                else {
                   this.logger.error(
                     `${msgTemplate} ${event}: Measure not available for ${key}`,
                   );
@@ -4534,10 +4539,12 @@ export class IotServerService {
                   const metric: Partial<Metric> = {
                     //metricsAttributeId: assetCurrPerfSrcs[0].metricsAttributeId,
                     measure: aggregatedValue.toString(),
-                    // txnCaptureTime: maxTxnCaptureTime.valueOf(), uncomment 
+                    // txnCaptureTime: maxTxnCaptureTime.valueOf(),  // uncomment 
+                    txnCaptureTime: new Date(maxTxnCaptureTime),  // own added 
                     //unit: assetTypeCurrPerfSrc.unitId,
                     //txnCaptureTimeInEpoch: txnCaptureTimeInEpoch.valueOf(),
-                    // txnCapturePeriod: maxTxnCapturePeriod.valueOf(),  uncomment
+                    // txnCapturePeriod: maxTxnCapturePeriod.valueOf(),   // uncomment
+                    txnCapturePeriod: new Date(maxTxnCapturePeriod),   // own added
                     //txnCapturePeriodInEpoch: txnCapturePeriod.valueOf(),
                   };
                   this.logger.debug(`Metric : ${metricsAttributeId}`);

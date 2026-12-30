@@ -1,6 +1,5 @@
-import { Body, Controller, Delete, Post, Query } from '@nestjs/common';
+import { Body, Controller, Delete, Post } from '@nestjs/common';
 import { FirebaseService } from './firebase.service';
-import { getMessaging } from 'firebase-admin/messaging';
 
 @Controller('firebase')
 export class FirebaseController {
@@ -9,7 +8,7 @@ export class FirebaseController {
   @Post('subscribe')
   // async subscribe(@Body() body: { token: string; topic: string }) {
   async subscribe(@Body() body: { fid: string; orgId: string }) {
-    return await this.firebaseService.subscribeToOrgId(body.fid, body.orgId);
+    return await this.firebaseService.subscribeToTopic(body.fid, body.orgId);
   }
 
 
@@ -21,28 +20,4 @@ export class FirebaseController {
       body.orgId,
     );
   }
-
-
-
-  @Post('debug-send')
-  async debugSend(@Body() body: { fid: string }) {
-    const alert = {
-      id: 'debug-1',
-      asset: { orgId: 'debug' },
-      assetId: 'DEBUG-ASSET',
-      deviceId: 'DEBUG-DEVICE',
-      virtualDeviceId: 'DEBUG-VD',
-      alertId: 'DEBUG',
-      message: 'Direct send test',
-      openDateTime: Date.now(),
-      closeDateTime: null,
-    };
-    const messageId = await getMessaging().send({
-      token: body.fid,
-      notification: { title: 'debug', body: 'direct send' },
-      data: { alerts: JSON.stringify([alert]) },
-    });
-    return { messageId };
-  }
-
 }

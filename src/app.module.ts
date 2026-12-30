@@ -299,6 +299,7 @@ export class AppModule { }
 
 // Ojas :
 // Regd :37302843
+// 37302843
 // PSI (Wireless):GPRB/202526/2/4454
 // confirmation no :97789923
 
@@ -1224,6 +1225,7 @@ export class AppModule { }
 
 
 
+
 // Marksheet index number :24-08451
 
 // Free offers
@@ -1818,6 +1820,43 @@ export class AppModule { }
 // GPRB/202627/4/319105
 // CONFIRMATION NO : 69962864
 
+// Technical Assistant 
+// GSSSB/202627/456/2045
+// 55293544
 
+
+// event id : CRS-2yqG-GXKb-iBxEF
+
+
+// DLC : 3789914364
+// Adhar : 338379409147
+// PPO No: GJAHD00060002
+// GREVIENCE NO : ROAHM/E/2026/19448
+
+
+// elevan labs : 1Aie2uJth4C8yJFtqoIC
+
+
+
+// create container : 
+// docker run -it ubuntu ( ubuntu is image name)
+
+// docker exec -it container-id  -> to enter running container 
+// docker start container-id     -> to start container 
+// docker stop container-id      -> to start container 
+// docker ps                     -> list only running containers
+// docker ps -a                  -> list all containers
+// docker rm container-id        -> to remove container
+
+// docker cli       -> receives user commands 
+// docker engine    -> manages containers and images 
+// docker daemon    -> performs actual operations (creat/delete containers)
+// docker image     -> its a blueprint/template (ex : ubuntu, node)
+// docker container -> runs application 
+// dokcer hub       -> to upload/download images 
+
+// user commands -> docker cli recieves -> cli requests daemon -> daemon checks images (if not available then downloads from hub) -> container creates -> application runs 
+
+// 4,11,13,25,29,30
 
 

@@ -380,7 +380,10 @@ export class AssetCurrentPerformanceSourceService {
 
     return this.repo.find({
       select: {
+        id: true,       // added this 
+        assetId: true,  // added this 
         assetTypeCurrentPerformanceSource: {
+          id: true,     // added this 
           label: true,
         },
         virtualDeviceId: true,

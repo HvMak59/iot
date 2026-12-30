@@ -6,9 +6,13 @@ import { AssetService } from 'src/asset/asset.service';
 export class CacheMappingService {
 
     private readonly logger = winstonServerLogger(CacheMappingService.name);
+    private readonly fidOrgMap = new Map<string, string>();
 
     private readonly assetOrgMap = new Map<string, string>();
     private topicSubscribersMap = new Map<String, String>();
+
+    private readonly orgIdByAssetId = new Map<string, string>();
+    private readonly assetTypeIdByAssetId = new Map<string, string>();
 
     constructor(
         private readonly assetService: AssetService,
@@ -88,6 +92,83 @@ export class CacheMappingService {
     }
 
 
+
+
+
+
+    setFidOrg(fid: string, orgId: string) {
+        this.fidOrgMap.set(fid, orgId);
+    }
+
+    getFidOrg(fid: string): string | undefined {
+        return this.fidOrgMap.get(fid);
+    }
+
+    deleteFid(fid: string) {
+        return this.fidOrgMap.delete(fid);
+    }
+
+
+    async getOrgIdByAssetId(csvAssetIDs: string) {
+        const result = new Map<string, string>();
+        const missingAssetIds: string[] = [];
+
+        const assetIDs = csvAssetIDs.split(',').map((assetId) => assetId.trim());
+
+        for (const assetId of assetIDs) {
+            const orgId = this.orgIdByAssetId.get(assetId);
+
+            if (orgId) {
+                result.set(assetId, orgId);
+            } else {
+                missingAssetIds.push(assetId);
+            }
+        }
+        if (missingAssetIds.length === 0) {
+            return result;
+        } else {
+            const missingOrgIdByAssetId = await this.assetService.orgIDsByAssetID(
+                missingAssetIds.join(','),
+            );
+
+            for (const [assetId, orgId] of missingOrgIdByAssetId) {
+                this.orgIdByAssetId.set(assetId, orgId);
+                result.set(assetId, orgId);
+            }
+            return result;
+        }
+    }
+
+    async getAssetTypeIdByAssetId(csvAssetIDs: string) {
+        const result = new Map<string, string>();
+        const missingAssetIds: string[] = [];
+
+        const assetIDs = csvAssetIDs.split(',').map((assetId) => assetId.trim());
+
+        for (const assetId of assetIDs) {
+            const assetTypeId = this.assetTypeIdByAssetId.get(assetId);
+
+            if (assetTypeId) {
+                result.set(assetId, assetTypeId);
+            } else {
+                missingAssetIds.push(assetId);
+            }
+        }
+        if (missingAssetIds.length === 0) {
+            return result;
+        } else {
+            const missingAssetTypeIdByAssetId =
+                await this.assetService.getAssetTypesByAssetID(
+                    missingAssetIds.join(','),
+                );
+
+            for (const [assetId, assetTypeId] of missingAssetTypeIdByAssetId) {
+                this.assetTypeIdByAssetId.set(assetId, assetTypeId);
+                result.set(assetId, assetTypeId);
+            }
+            return result;
+        }
+    }
 
 
 

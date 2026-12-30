@@ -1,9 +1,12 @@
-import { Body, Controller, Get, Patch, Query } from "@nestjs/common";
+import { Body, Controller, Get, Patch, Query, UseGuards, UseInterceptors } from "@nestjs/common";
 import { winstonServerLogger } from "src/app_config/serverWinston.config";
 import { AssetService } from "./asset.service";
 import { KEY_SEPARATOR, USER_NOT_IN_REQUEST_HEADER } from "src/app_config/constants";
 import { UserId } from "src/utils/req-user-id.decorator";
 import { UpdateAssetDto } from "./dto/update-asset.dto";
+import { ResponseInterceptor } from "src/iot-server/interceptors/response-interceptor";
+import { AuditUserInterceptor } from "src/iot-server/interceptors/audit-user-interceptor";
+import { JwtAuthGuard } from "src/auth/entities/jwt-auth-guard";
 
 @Controller('asset')
 export class AssetController {
@@ -25,6 +28,8 @@ export class AssetController {
     }
 
     @Patch()
+    @UseGuards(JwtAuthGuard)
+    @UseInterceptors(AuditUserInterceptor)
     update(
         @UserId() userId: string,
         @Query('id') id: string,
@@ -40,7 +45,7 @@ export class AssetController {
             throw new Error(USER_NOT_IN_REQUEST_HEADER);
         }
         else {
-            updateAssetDto.updatedBy = userId;
+            // updateAssetDto.updatedBy = userId;
             this.logger.debug(`${fnName}: Calling update service`)
             return this.assetService.update(id, updateAssetDto);
         }
@@ -52,7 +57,9 @@ export class AssetController {
     }
 
     @Get('findAll')
+    @UseInterceptors(ResponseInterceptor)
     async findAll() {
+        console.log("inside controller");
         return await this.assetService.findAll();
     }
 
